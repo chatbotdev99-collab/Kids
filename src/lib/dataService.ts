@@ -1867,6 +1867,20 @@ export const dataService = {
     })
   },
 
+  async adminApproveOrder(orderId: string): Promise<void> {
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.rpc('admin_approve_order_rpc', {
+        _order_id: orderId,
+      })
+      if (error) throw new Error(error.message)
+      return
+    }
+    await this.simulateVerifiedPaymentWebhook({
+      orderId,
+      provider: 'manual_admin',
+    })
+  },
+
   async adminListCmsContents(): Promise<CmsContent[]> {
     if (isSupabaseConfigured && supabase) {
       const { data } = await supabase

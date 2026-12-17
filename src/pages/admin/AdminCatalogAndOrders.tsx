@@ -335,10 +335,26 @@ export function AdminOrdersPage() {
   const [orders, setOrders] = useState<
     Array<{ order: Order; items: OrderItem[]; parentName: string }>
   >([])
+  const [approvingId, setApprovingId] = useState<string | null>(null)
+
+  const loadOrders = async () => {
+    setOrders(await dataService.adminListAllOrders())
+  }
 
   useEffect(() => {
-    void dataService.adminListAllOrders().then(setOrders)
+    void loadOrders()
   }, [])
+
+  const handleApprove = async (orderId: string, orderNumber: string) => {
+    if (!window.confirm(`Konfirmasi pembayaran LUNAS untuk ${orderNumber}?`)) return
+    setApprovingId(orderId)
+    try {
+      await dataService.adminApproveOrder(orderId)
+      await loadOrders()
+    } finally {
+      setApprovingId(null)
+    }
+  }
 
   return (
     <AdminLayout>
@@ -368,6 +384,7 @@ export function AdminOrdersPage() {
                   <th className="px-4 py-3">Total</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3">Waktu</th>
+                  <th className="px-4 py-3">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DCE6F7]">
@@ -396,6 +413,22 @@ export function AdminOrdersPage() {
                     </td>
                     <td className="px-4 py-3 text-xs text-[#56608A]">
                       {formatDateTimeID(order.created_at)}
+                    </td>
+                    <td className="px-4 py-3">
+                      {order.status === 'pending' ? (
+                        <button
+                          type="button"
+                          disabled={approvingId === order.id}
+                          onClick={() =>
+                            void handleApprove(order.id, order.order_number)
+                          }
+                          className="jurnal-btn jurnal-btn-yellow text-xs px-3 py-1.5"
+                        >
+                          {approvingId === order.id ? 'Memproses...' : 'ACC Lunas'}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-[#56608A]">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}

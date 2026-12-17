@@ -946,6 +946,51 @@ $$;
 -- Restrict direct browser execution of fulfill_verified_payment
 revoke all on function public.fulfill_verified_payment(uuid, text, text, text, bigint, jsonb) from public, anon, authenticated;
 
+-- ---------- ADMIN MANUAL PAYMENT APPROVAL RPC (OPTIONAL BEFORE GATEWAY) ----------
+create or replace function public.admin_approve_order_rpc(_order_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_order public.orders%rowtype;
+  v_res jsonb;
+begin
+  if v_uid is null or not public.is_admin_or_higher(v_uid) then
+    raise exception 'Only admins may approve payments manually';
+  end if;
+
+  select * into v_order from public.orders where id = _order_id;
+  if not found then
+    raise exception 'Order not found';
+  end if;
+
+  v_res := public.fulfill_verified_payment(
+    _order_id,
+    'manual_admin',
+    'ADMIN-' || v_order.order_number,
+    'evt_admin_' || v_order.order_number,
+    v_order.total_amount,
+    jsonb_build_object('approved_by', v_uid, 'approved_at', now())
+  );
+
+  insert into public.audit_logs (actor_id, action, entity_table, entity_id, metadata)
+  values (
+    v_uid,
+    'ADMIN_APPROVE_PAYMENT',
+    'orders',
+    _order_id,
+    jsonb_build_object('order_number', v_order.order_number, 'amount', v_order.total_amount)
+  );
+
+  return v_res;
+end;
+$$;
+
+grant execute on function public.admin_approve_order_rpc(uuid) to authenticated;
+
 -- ---------- SERVER-SIDE CHECKOUT ORDER RPC (ANTI PRICE TAMPERING) ----------
 create or replace function public.create_checkout_order_rpc(
   _product_id uuid,
