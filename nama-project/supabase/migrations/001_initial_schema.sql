@@ -1,0 +1,781 @@
+-- ============================================================
+-- Initial schema for Child Assessment & Education Platform
+-- Stack: Supabase PostgreSQL
+-- File: 001_initial_schema.sql
+--
+-- IMPORTANT:
+-- 1. Run in Supabase SQL Editor or as a migration.
+-- 2. This creates the data model and baseline RLS.
+-- 3. It intentionally does NOT seed unvalidated clinical questions,
+--    scoring thresholds, or diagnostic interpretations.
+-- 4. Payment status/entitlements must be updated by a verified
+--    server-side Edge Function/webhook, never by the browser.
+-- ============================================================
+
+create extension if not exists pgcrypto;
+
+-- ---------- ENUMS ----------
+do $$ begin
+  create type public.app_role as enum ('parent', 'admin', 'super_admin');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.questionnaire_status as enum ('draft', 'published', 'archived');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.attempt_status as enum ('in_progress', 'submitted', 'scored', 'cancelled');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.order_status as enum ('pending', 'paid', 'failed', 'cancelled', 'refunded');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.payment_status as enum ('pending', 'succeeded', 'failed', 'expired', 'refunded');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.product_type as enum ('report', 'ebook', 'video', 'course', 'worksheet', 'digital_bundle', 'physical');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  create type public.entitlement_type as enum ('premium_report', 'digital_product', 'course_access');
+exception when duplicate_object then null; end $$;
+
+-- ---------- COMMON UPDATED_AT ----------
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+-- ---------- USER PROFILE ----------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text,
+  phone text,
+  role public.app_role not null default 'parent',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Role must not be self-assigned through ordinary profile updates.
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is not null
+     and old.role is distinct from new.role
+     and not public.is_super_admin(auth.uid()) then
+    raise exception 'Only a super admin may change user roles';
+  end if;
+  return new;
+end;
+$$;
+
+-- ---------- PARENT CONSENT ----------
+create table if not exists public.consents (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  consent_type text not null check (consent_type in ('child_data_processing', 'privacy_policy', 'terms')),
+  policy_version text not null,
+  accepted boolean not null,
+  accepted_at timestamptz,
+  withdrawn_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+-- ---------- CHILDREN ----------
+create table if not exists public.children (
+  id uuid primary key default gen_random_uuid(),
+  parent_id uuid not null references public.profiles(id) on delete cascade,
+  display_name text not null,
+  date_of_birth date not null,
+  sex text check (sex in ('male', 'female', 'prefer_not_to_say') or sex is null),
+  notes text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint child_dob_not_future check (date_of_birth <= current_date)
+);
+
+create index if not exists idx_children_parent on public.children(parent_id);
+
+-- ---------- QUESTIONNAIRE TEMPLATES & VERSIONS ----------
+create table if not exists public.questionnaire_templates (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  name text not null,
+  age_min_years int not null,
+  age_max_years int not null,
+  description text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  constraint questionnaire_age_range check (
+    age_min_years >= 1 and age_max_years <= 12 and age_min_years <= age_max_years
+  )
+);
+
+create table if not exists public.questionnaire_versions (
+  id uuid primary key default gen_random_uuid(),
+  template_id uuid not null references public.questionnaire_templates(id) on delete restrict,
+  version_number int not null,
+  status public.questionnaire_status not null default 'draft',
+  title text not null,
+  intro_text text,
+  estimated_minutes int,
+  published_at timestamptz,
+  created_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  unique(template_id, version_number)
+);
+
+create table if not exists public.assessment_dimensions (
+  id uuid primary key default gen_random_uuid(),
+  questionnaire_version_id uuid not null references public.questionnaire_versions(id) on delete cascade,
+  code text not null,
+  name text not null,
+  description text,
+  display_order int not null default 0,
+  created_at timestamptz not null default now(),
+  unique(questionnaire_version_id, code)
+);
+
+create table if not exists public.questions (
+  id uuid primary key default gen_random_uuid(),
+  questionnaire_version_id uuid not null references public.questionnaire_versions(id) on delete cascade,
+  dimension_id uuid references public.assessment_dimensions(id) on delete set null,
+  question_code text not null,
+  prompt text not null,
+  help_text text,
+  input_type text not null default 'likert_5'
+    check (input_type in ('likert_5', 'single_choice', 'multiple_choice', 'boolean', 'text')),
+  is_required boolean not null default true,
+  reverse_scored boolean not null default false,
+  display_order int not null default 0,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  unique(questionnaire_version_id, question_code)
+);
+
+create table if not exists public.question_options (
+  id uuid primary key default gen_random_uuid(),
+  question_id uuid not null references public.questions(id) on delete cascade,
+  option_code text not null,
+  label text not null,
+  numeric_value numeric(8,2),
+  display_order int not null default 0,
+  unique(question_id, option_code)
+);
+
+-- ---------- ASSESSMENT ATTEMPTS & ANSWERS ----------
+create table if not exists public.assessment_attempts (
+  id uuid primary key default gen_random_uuid(),
+  parent_id uuid not null references public.profiles(id) on delete cascade,
+  child_id uuid not null references public.children(id) on delete cascade,
+  questionnaire_version_id uuid not null references public.questionnaire_versions(id) on delete restrict,
+  status public.attempt_status not null default 'in_progress',
+  started_at timestamptz not null default now(),
+  submitted_at timestamptz,
+  scored_at timestamptz,
+  age_years_snapshot int not null,
+  age_months_snapshot int not null check (age_months_snapshot between 0 and 11),
+  child_name_snapshot text not null,
+  questionnaire_code_snapshot text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint age_snapshot_valid check (age_years_snapshot between 1 and 12),
+  unique(id, parent_id)
+);
+
+create index if not exists idx_attempts_parent on public.assessment_attempts(parent_id, created_at desc);
+create index if not exists idx_attempts_child on public.assessment_attempts(child_id, created_at desc);
+
+create table if not exists public.assessment_answers (
+  id uuid primary key default gen_random_uuid(),
+  attempt_id uuid not null references public.assessment_attempts(id) on delete cascade,
+  question_id uuid not null references public.questions(id) on delete restrict,
+  selected_option_id uuid references public.question_options(id) on delete set null,
+  answer_value jsonb,
+  numeric_value numeric(8,2),
+  answered_at timestamptz not null default now(),
+  unique(attempt_id, question_id),
+  constraint answer_has_value check (
+    selected_option_id is not null or answer_value is not null or numeric_value is not null
+  )
+);
+
+create index if not exists idx_answers_attempt on public.assessment_answers(attempt_id);
+
+-- ---------- RESULTS SNAPSHOTS ----------
+create table if not exists public.assessment_results (
+  id uuid primary key default gen_random_uuid(),
+  attempt_id uuid not null unique references public.assessment_attempts(id) on delete cascade,
+  parent_id uuid not null references public.profiles(id) on delete cascade,
+  child_id uuid not null references public.children(id) on delete cascade,
+  summary_title text,
+  free_summary jsonb not null default '{}'::jsonb,
+  premium_report jsonb,
+  is_premium_unlocked boolean not null default false,
+  disclaimer text not null default
+    'Hasil ini merupakan ringkasan observasi edukatif dan bukan diagnosis medis atau psikologis.',
+  scoring_version text,
+  generated_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.result_dimensions (
+  id uuid primary key default gen_random_uuid(),
+  result_id uuid not null references public.assessment_results(id) on delete cascade,
+  dimension_code text not null,
+  dimension_name text not null,
+  raw_score numeric(10,2),
+  normalized_score numeric(6,2),
+  interpretation_code text,
+  interpretation_text text,
+  is_visible_in_free_report boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique(result_id, dimension_code)
+);
+
+-- ---------- RECOMMENDATIONS ----------
+create table if not exists public.recommendations (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  title text not null,
+  description text not null,
+  recommendation_type text not null
+    check (recommendation_type in ('learning_strategy', 'activity', 'routine', 'parenting_tip', 'professional_support', 'learning_material')),
+  age_min_years int,
+  age_max_years int,
+  dimension_code text,
+  result_condition jsonb not null default '{}'::jsonb,
+  is_premium boolean not null default false,
+  is_active boolean not null default true,
+  display_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.result_recommendations (
+  id uuid primary key default gen_random_uuid(),
+  result_id uuid not null references public.assessment_results(id) on delete cascade,
+  recommendation_id uuid not null references public.recommendations(id) on delete restrict,
+  rationale text,
+  display_order int not null default 0,
+  unique(result_id, recommendation_id)
+);
+
+-- ---------- COMPANY-OWNED PRODUCTS ----------
+create table if not exists public.products (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  title text not null,
+  short_description text,
+  description text,
+  product_type public.product_type not null,
+  price_amount bigint not null default 0 check (price_amount >= 0),
+  currency char(3) not null default 'IDR',
+  cover_image_path text,
+  content_path text,
+  age_min_years int,
+  age_max_years int,
+  tags text[] not null default '{}',
+  is_published boolean not null default false,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.product_recommendations (
+  id uuid primary key default gen_random_uuid(),
+  product_id uuid not null references public.products(id) on delete cascade,
+  dimension_code text,
+  age_min_years int,
+  age_max_years int,
+  matching_rules jsonb not null default '{}'::jsonb,
+  priority int not null default 0,
+  unique(product_id, dimension_code, age_min_years, age_max_years)
+);
+
+-- ---------- ORDERS, ITEMS, PAYMENTS ----------
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(),
+  parent_id uuid not null references public.profiles(id) on delete restrict,
+  child_id uuid references public.children(id) on delete set null,
+  order_number text not null unique,
+  status public.order_status not null default 'pending',
+  subtotal_amount bigint not null check (subtotal_amount >= 0),
+  discount_amount bigint not null default 0 check (discount_amount >= 0),
+  total_amount bigint not null check (total_amount >= 0),
+  currency char(3) not null default 'IDR',
+  notes text,
+  paid_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_orders_parent on public.orders(parent_id, created_at desc);
+
+create table if not exists public.order_items (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete cascade,
+  product_id uuid references public.products(id) on delete set null,
+  item_name_snapshot text not null,
+  product_type_snapshot public.product_type not null,
+  quantity int not null default 1 check (quantity > 0),
+  unit_price_amount bigint not null check (unit_price_amount >= 0),
+  total_price_amount bigint not null check (total_price_amount >= 0),
+  related_result_id uuid references public.assessment_results(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null references public.orders(id) on delete cascade,
+  provider text not null,
+  provider_reference text,
+  provider_event_id text,
+  status public.payment_status not null default 'pending',
+  amount bigint not null check (amount >= 0),
+  currency char(3) not null default 'IDR',
+  payment_url text,
+  paid_at timestamptz,
+  verified_at timestamptz,
+  provider_payload jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique(provider, provider_event_id)
+);
+
+create index if not exists idx_payments_order on public.payments(order_id);
+
+-- ---------- ENTITLEMENTS ----------
+create table if not exists public.entitlements (
+  id uuid primary key default gen_random_uuid(),
+  parent_id uuid not null references public.profiles(id) on delete cascade,
+  child_id uuid references public.children(id) on delete cascade,
+  result_id uuid references public.assessment_results(id) on delete cascade,
+  product_id uuid references public.products(id) on delete set null,
+  order_item_id uuid references public.order_items(id) on delete set null,
+  entitlement_type public.entitlement_type not null,
+  starts_at timestamptz not null default now(),
+  expires_at timestamptz,
+  revoked_at timestamptz,
+  created_at timestamptz not null default now(),
+  constraint entitlement_target_check check (
+    result_id is not null or product_id is not null
+  )
+);
+
+create index if not exists idx_entitlements_parent on public.entitlements(parent_id);
+
+-- ---------- AUDIT LOG ----------
+create table if not exists public.audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor_id uuid references public.profiles(id) on delete set null,
+  action text not null,
+  entity_table text not null,
+  entity_id uuid,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- ---------- HELPER FUNCTIONS ----------
+create or replace function public.is_admin_or_higher(_uid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = _uid and role in ('admin', 'super_admin')
+  );
+$$;
+
+create or replace function public.is_super_admin(_uid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = _uid and role = 'super_admin'
+  );
+$$;
+
+create or replace function public.owns_child(_child_id uuid, _uid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.children
+    where id = _child_id and parent_id = _uid
+  );
+$$;
+
+-- Create a parent profile when a Supabase Auth user signs up.
+create or replace function public.handle_new_auth_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, full_name, role)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'full_name', ''),
+    'parent'
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute procedure public.handle_new_auth_user();
+
+-- ---------- UPDATED_AT TRIGGERS ----------
+do $$
+declare t text;
+begin
+  foreach t in array array[
+    'profiles','children','assessment_attempts','products','orders','payments'
+  ]
+  loop
+    execute format('drop trigger if exists trg_%I_updated_at on public.%I', t, t);
+    execute format(
+      'create trigger trg_%I_updated_at before update on public.%I for each row execute function public.set_updated_at()',
+      t, t
+    );
+  end loop;
+end $$;
+
+drop trigger if exists trg_protect_profile_role on public.profiles;
+create trigger trg_protect_profile_role
+before update on public.profiles
+for each row execute function public.protect_profile_role();
+
+-- ---------- RLS ENABLE ----------
+alter table public.profiles enable row level security;
+alter table public.consents enable row level security;
+alter table public.children enable row level security;
+alter table public.questionnaire_templates enable row level security;
+alter table public.questionnaire_versions enable row level security;
+alter table public.assessment_dimensions enable row level security;
+alter table public.questions enable row level security;
+alter table public.question_options enable row level security;
+alter table public.assessment_attempts enable row level security;
+alter table public.assessment_answers enable row level security;
+alter table public.assessment_results enable row level security;
+alter table public.result_dimensions enable row level security;
+alter table public.recommendations enable row level security;
+alter table public.result_recommendations enable row level security;
+alter table public.products enable row level security;
+alter table public.product_recommendations enable row level security;
+alter table public.orders enable row level security;
+alter table public.order_items enable row level security;
+alter table public.payments enable row level security;
+alter table public.entitlements enable row level security;
+alter table public.audit_logs enable row level security;
+
+-- ---------- PROFILE POLICIES ----------
+drop policy if exists "profile_select_own_or_admin" on public.profiles;
+create policy "profile_select_own_or_admin" on public.profiles
+for select to authenticated
+using (id = auth.uid() or public.is_admin_or_higher(auth.uid()));
+
+drop policy if exists "profile_update_own" on public.profiles;
+create policy "profile_update_own" on public.profiles
+for update to authenticated
+using (id = auth.uid())
+with check (id = auth.uid());
+
+-- No direct profile insert policy: auth trigger creates it.
+
+-- ---------- CONSENT POLICIES ----------
+drop policy if exists "consent_select_own" on public.consents;
+create policy "consent_select_own" on public.consents
+for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists "consent_insert_own" on public.consents;
+create policy "consent_insert_own" on public.consents
+for insert to authenticated with check (user_id = auth.uid());
+
+-- ---------- CHILD POLICIES ----------
+drop policy if exists "children_select_own" on public.children;
+create policy "children_select_own" on public.children
+for select to authenticated using (parent_id = auth.uid());
+
+drop policy if exists "children_insert_own" on public.children;
+create policy "children_insert_own" on public.children
+for insert to authenticated with check (parent_id = auth.uid());
+
+drop policy if exists "children_update_own" on public.children;
+create policy "children_update_own" on public.children
+for update to authenticated using (parent_id = auth.uid())
+with check (parent_id = auth.uid());
+
+drop policy if exists "children_delete_own" on public.children;
+create policy "children_delete_own" on public.children
+for delete to authenticated using (parent_id = auth.uid());
+
+-- ---------- PUBLIC QUESTIONNAIRE READ; ADMIN WRITE ----------
+drop policy if exists "published_templates_read" on public.questionnaire_templates;
+create policy "published_templates_read" on public.questionnaire_templates
+for select to anon, authenticated using (is_active = true);
+
+drop policy if exists "admin_manage_templates" on public.questionnaire_templates;
+create policy "admin_manage_templates" on public.questionnaire_templates
+for all to authenticated using (public.is_admin_or_higher(auth.uid()))
+with check (public.is_admin_or_higher(auth.uid()));
+
+drop policy if exists "published_versions_read" on public.questionnaire_versions;
+create policy "published_versions_read" on public.questionnaire_versions
+for select to anon, authenticated using (status = 'published');
+
+drop policy if exists "admin_manage_versions" on public.questionnaire_versions;
+create policy "admin_manage_versions" on public.questionnaire_versions
+for all to authenticated using (public.is_admin_or_higher(auth.uid()))
+with check (public.is_admin_or_higher(auth.uid()));
+
+drop policy if exists "dimensions_read_published" on public.assessment_dimensions;
+create policy "dimensions_read_published" on public.assessment_dimensions
+for select to anon, authenticated using (
+  exists (select 1 from public.questionnaire_versions v
+          where v.id = questionnaire_version_id and v.status = 'published')
+);
+
+drop policy if exists "admin_manage_dimensions" on public.assessment_dimensions;
+create policy "admin_manage_dimensions" on public.assessment_dimensions
+for all to authenticated using (public.is_admin_or_higher(auth.uid()))
+with check (public.is_admin_or_higher(auth.uid()));
+
+drop policy if exists "questions_read_published" on public.questions;
+create policy "questions_read_published" on public.questions
+for select to anon, authenticated using (
+  is_active = true and exists (
+    select 1 from public.questionnaire_versions v
+    where v.id = questionnaire_version_id and v.status = 'published'
+  )
+);
+
+drop policy if exists "admin_manage_questions" on public.questions;
+create policy "admin_manage_questions" on public.questions
+for all to authenticated using (public.is_admin_or_higher(auth.uid()))
+with check (public.is_admin_or_higher(auth.uid()));
+
+drop policy if exists "options_read_published" on public.question_options;
+create policy "options_read_published" on public.question_options
+for select to anon, authenticated using (
+  exists (
+    select 1 from public.questions q
+    join public.questionnaire_versions v on v.id = q.questionnaire_version_id
+    where q.id = question_id and q.is_active = true and v.status = 'published'
+  )
+);
+
+drop policy if exists "admin_manage_options" on public.question_options;
+create policy "admin_manage_options" on public.question_options
+for all to authenticated using (public.is_admin_or_higher(auth.uid()))
+with check (public.is_admin_or_higher(auth.uid()));
+
+-- ---------- ATTEMPT POLICIES ----------
+drop policy if exists "attempt_select_own" on public.assessment_attempts;
+create policy "attempt_select_own" on public.assessment_attempts
+for select to authenticated using (parent_id = auth.uid());
+
+drop policy if exists "attempt_insert_own_child" on public.assessment_attempts;
+create policy "attempt_insert_own_child" on public.assessment_attempts
+for insert to authenticated with check (
+  parent_id = auth.uid() and public.owns_child(child_id, auth.uid())
+);
+
+drop policy if exists "attempt_update_own_in_progress" on public.assessment_attempts;
+create policy "attempt_update_own_in_progress" on public.assessment_attempts
+for update to authenticated using (
+  parent_id = auth.uid() and status = 'in_progress'
+) with check (
+  parent_id = auth.uid() and public.owns_child(child_id, auth.uid())
+);
+
+-- ---------- ANSWER POLICIES ----------
+drop policy if exists "answers_select_own" on public.assessment_answers;
+create policy "answers_select_own" on public.assessment_answers
+for select to authenticated using (
+  exists (select 1 from public.assessment_attempts a
+          where a.id = attempt_id and a.parent_id = auth.uid())
+);
+
+drop policy if exists "answers_insert_own_in_progress" on public.assessment_answers;
+create policy "answers_insert_own_in_progress" on public.assessment_answers
+for insert to authenticated with check (
+  exists (select 1 from public.assessment_attempts a
+          where a.id = attempt_id and a.parent_id = auth.uid()
+            and a.status = 'in_progress')
+);
+
+drop policy if exists "answers_update_own_in_progress" on public.assessment_answers;
+create policy "answers_update_own_in_progress" on public.assessment_answers
+for update to authenticated using (
+  exists (select 1 from public.assessment_attempts a
+          where a.id = attempt_id and a.parent_id = auth.uid()
+            and a.status = 'in_progress')
+) with check (
+  exists (select 1 from public.assessment_attempts a
+          where a.id = attempt_id and a.parent_id = auth.uid()
+            and a.status = 'in_progress')
+);
+
+-- ---------- RESULT POLICIES ----------
+drop policy if exists "results_select_own" on public.assessment_results;
+create policy "results_select_own" on public.assessment_results
+for select to authenticated using (parent_id = auth.uid());
+
+drop policy if exists "result_dimensions_select_own" on public.result_dimensions;
+create policy "result_dimensions_select_own" on public.result_dimensions
+for select to authenticated using (
+  exists (select 1 from public.assessment_results r
+          where r.id = result_id and r.parent_id = auth.uid())
+);
+
+-- Result writes are intentionally server-side only (Edge Function/service role).
+
+-- ---------- RECOMMENDATION POLICIES ----------
+drop policy if exists "recommendations_read_active" on public.recommendations;
+create policy "recommendations_read_active" on public.recommendations
+for select to authenticated using (is_active = true);
+
+drop policy if exists "admin_manage_recommendations" on public.recommendations;
+create policy "admin_manage_recommendations" on public.recommendations
+for all to authenticated using (public.is_admin_or_higher(auth.uid()))
+with check (public.is_admin_or_higher(auth.uid()));
+
+drop policy if exists "result_recommendations_select_own" on public.result_recommendations;
+create policy "result_recommendations_select_own" on public.result_recommendations
+for select to authenticated using (
+  exists (select 1 from public.assessment_results r
+          where r.id = result_id and r.parent_id = auth.uid())
+);
+
+drop policy if exists "admin_manage_result_recommendations" on public.result_recommendations;
+create policy "admin_manage_result_recommendations" on public.result_recommendations
+for all to authenticated using (public.is_admin_or_higher(auth.uid()))
+with check (public.is_admin_or_higher(auth.uid()));
+
+-- ---------- PRODUCT POLICIES ----------
+drop policy if exists "published_products_read" on public.products;
+create policy "published_products_read" on public.products
+for select to anon, authenticated using (is_published = true and is_active = true);
+
+drop policy if exists "admin_manage_products" on public.products;
+create policy "admin_manage_products" on public.products
+for all to authenticated using (public.is_admin_or_higher(auth.uid()))
+with check (public.is_admin_or_higher(auth.uid()));
+
+drop policy if exists "product_recommendations_read" on public.product_recommendations;
+create policy "product_recommendations_read" on public.product_recommendations
+for select to authenticated using (
+  exists (select 1 from public.products p
+          where p.id = product_id and p.is_published = true and p.is_active = true)
+);
+
+drop policy if exists "admin_manage_product_recommendations" on public.product_recommendations;
+create policy "admin_manage_product_recommendations" on public.product_recommendations
+for all to authenticated using (public.is_admin_or_higher(auth.uid()))
+with check (public.is_admin_or_higher(auth.uid()));
+
+-- ---------- ORDER POLICIES ----------
+drop policy if exists "orders_select_own" on public.orders;
+create policy "orders_select_own" on public.orders
+for select to authenticated using (parent_id = auth.uid());
+
+-- Order creation should ideally happen through a server function to prevent price tampering.
+-- This baseline insert policy allows parent-owned orders; production checkout must
+-- calculate prices from products server-side and ignore client-submitted totals.
+drop policy if exists "orders_insert_own" on public.orders;
+create policy "orders_insert_own" on public.orders
+for insert to authenticated with check (parent_id = auth.uid());
+
+drop policy if exists "order_items_select_own" on public.order_items;
+create policy "order_items_select_own" on public.order_items
+for select to authenticated using (
+  exists (select 1 from public.orders o
+          where o.id = order_id and o.parent_id = auth.uid())
+);
+
+-- Order items, payment records and order status updates are server-side only.
+
+-- ---------- PAYMENT POLICIES ----------
+drop policy if exists "payments_select_own" on public.payments;
+create policy "payments_select_own" on public.payments
+for select to authenticated using (
+  exists (select 1 from public.orders o
+          where o.id = order_id and o.parent_id = auth.uid())
+);
+
+-- No client insert/update/delete policies for payments.
+
+-- ---------- ENTITLEMENT POLICIES ----------
+drop policy if exists "entitlements_select_own" on public.entitlements;
+create policy "entitlements_select_own" on public.entitlements
+for select to authenticated using (parent_id = auth.uid());
+
+-- Entitlements are issued/revoked by verified server-side payment logic only.
+
+-- ---------- AUDIT LOG POLICIES ----------
+drop policy if exists "audit_logs_select_admin" on public.audit_logs;
+create policy "audit_logs_select_admin" on public.audit_logs
+for select to authenticated using (public.is_admin_or_higher(auth.uid()));
+
+-- Audit inserts should be server-side or via narrowly scoped functions.
+
+-- ---------- INITIAL QUESTIONNAIRE TEMPLATES ----------
+insert into public.questionnaire_templates
+  (code, name, age_min_years, age_max_years, description)
+values
+  ('MODEL_A_1_5', 'Kuesioner Anak Usia 1–5 Tahun', 1, 5,
+   'Fokus observasi pola tidur/makan, bermain, pra-literasi, sensorik, dan komunikasi.'),
+  ('MODEL_B_6_12', 'Kuesioner Anak Usia 6–12 Tahun', 6, 12,
+   'Fokus observasi adaptasi sekolah, preferensi belajar, fokus tugas, dan dinamika sosial.')
+on conflict (code) do nothing;
+
+-- Create first draft version for each template. Admin should review and publish
+-- after the questionnaire bank and scoring have been professionally validated.
+insert into public.questionnaire_versions
+  (template_id, version_number, status, title, intro_text, estimated_minutes)
+select
+  t.id, 1, 'draft', t.name,
+  'Jawablah berdasarkan pengamatan terhadap anak. Hasil bersifat edukatif dan bukan diagnosis.',
+  case when t.code = 'MODEL_A_1_5' then 10 else 15 end
+from public.questionnaire_templates t
+where t.code in ('MODEL_A_1_5', 'MODEL_B_6_12')
+on conflict (template_id, version_number) do nothing;
+
+-- ---------- NOTES FOR IMPLEMENTERS ----------
+-- 1. Publish a questionnaire version only after questions/options/scoring are reviewed.
+-- 2. Compute age in trusted application logic; store snapshot in assessment_attempts.
+-- 3. Enforce question/option belongs to the attempt's questionnaire version in server logic.
+-- 4. Implement scoring and result creation in a server-side Edge Function/RPC with
+--    strict authorization and idempotency.
+-- 5. Payment webhook must verify provider signature and amount, then atomically update
+--    payments/orders and insert entitlements.
+-- 6. Consider adding a dedicated server-side checkout function before production.
+-- 7. Never expose service_role key in React client.
