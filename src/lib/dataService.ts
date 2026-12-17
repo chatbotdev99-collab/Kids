@@ -79,6 +79,23 @@ function addAudit(
   })
 }
 
+function mapAuthError(message?: string): string {
+  const msg = (message ?? '').toLowerCase()
+  if (msg.includes('rate limit')) {
+    return 'Batas pengiriman email Supabase tercapai (rate limit). Tunggu beberapa menit, atau matikan "Confirm email" di Supabase Dashboard → Authentication → Providers → Email.'
+  }
+  if (msg.includes('already registered') || msg.includes('already exists')) {
+    return 'Email ini sudah terdaftar. Silakan masuk melalui halaman Login.'
+  }
+  if (msg.includes('invalid login credentials')) {
+    return 'Email atau kata sandi salah.'
+  }
+  if (msg.includes('email not confirmed')) {
+    return 'Email belum dikonfirmasi. Silakan cek kotak masuk email Anda atau matikan Confirm email di Supabase.'
+  }
+  return message ?? 'Terjadi kendala autentikasi.'
+}
+
 export const dataService = {
   isDemoMode: !isSupabaseConfigured,
 
@@ -114,7 +131,7 @@ export const dataService = {
         password,
       })
       if (error || !data.user) {
-        throw new Error(error?.message ?? 'Email atau kata sandi salah.')
+        throw new Error(mapAuthError(error?.message))
       }
       const profile = await this.getCurrentProfile()
       if (!profile) throw new Error('Profil pengguna tidak ditemukan.')
@@ -153,7 +170,12 @@ export const dataService = {
         },
       })
       if (error || !data.user) {
-        throw new Error(error?.message ?? 'Gagal mendaftar akun.')
+        throw new Error(mapAuthError(error?.message))
+      }
+      if (!data.session) {
+        throw new Error(
+          'Akun berhasil dibuat, namun memerlukan konfirmasi email. Silakan cek kotak masuk Anda (atau matikan "Confirm email" di Supabase Auth agar bisa langsung masuk).'
+        )
       }
       const profile = await this.getCurrentProfile()
       if (profile) return profile
