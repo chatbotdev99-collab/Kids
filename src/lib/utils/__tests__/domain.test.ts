@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { calculateChildAge } from '../age'
 import { computeDimensionScores } from '../scoring'
+import {
+  MODEL_A_VERSION_ID,
+  MODEL_B_VERSION_ID,
+  UPGRADED_DIMENSIONS,
+  UPGRADED_QUESTION_OPTIONS,
+  UPGRADED_QUESTIONS,
+} from '../../questionBank'
 import type {
   AssessmentAnswer,
   AssessmentDimension,
@@ -135,5 +142,78 @@ describe('computeDimensionScores — Reverse Scoring & Normalisasi', () => {
     expect(result[0].raw_score).toBe(10)
     expect(result[0].normalized_score).toBe(100)
     expect(result[0].interpretation_code).toBe('strong')
+  })
+})
+
+describe('Upgraded Question Bank — 50 Model A + 50 Model B (Total 100)', () => {
+  const modelAQuestions = UPGRADED_QUESTIONS.filter(
+    (q) => q.questionnaire_version_id === MODEL_A_VERSION_ID && q.is_active
+  )
+  const modelBQuestions = UPGRADED_QUESTIONS.filter(
+    (q) => q.questionnaire_version_id === MODEL_B_VERSION_ID && q.is_active
+  )
+
+  it('memiliki tepat 50 pertanyaan Model A dan 50 pertanyaan Model B (total 100)', () => {
+    expect(modelAQuestions).toHaveLength(50)
+    expect(modelBQuestions).toHaveLength(50)
+    expect(UPGRADED_QUESTIONS).toHaveLength(100)
+  })
+
+  it('tidak ada kode soal atau teks pertanyaan duplikat', () => {
+    const codes = new Set(UPGRADED_QUESTIONS.map((q) => q.question_code))
+    const prompts = new Set(
+      UPGRADED_QUESTIONS.map((q) => q.prompt.trim().toLowerCase())
+    )
+    expect(codes.size).toBe(100)
+    expect(prompts.size).toBe(100)
+  })
+
+  it('setiap pertanyaan memiliki 5 pilihan jawaban Likert dan dimensi yang valid', () => {
+    const dimIds = new Set(UPGRADED_DIMENSIONS.map((d) => d.id))
+    for (const q of UPGRADED_QUESTIONS) {
+      expect(dimIds.has(q.dimension_id ?? '')).toBe(true)
+      const opts = UPGRADED_QUESTION_OPTIONS.filter((o) => o.question_id === q.id)
+      expect(opts).toHaveLength(5)
+    }
+  })
+
+  it('scoring 50 soal Model A dan 50 soal Model B berjalan benar', () => {
+    const modelADims = UPGRADED_DIMENSIONS.filter(
+      (d) => d.questionnaire_version_id === MODEL_A_VERSION_ID
+    )
+    const answersA: AssessmentAnswer[] = modelAQuestions.map((q, idx) => ({
+      id: `ans-a-${idx}`,
+      attempt_id: 'att-a',
+      question_id: q.id,
+      selected_option_id: null,
+      answer_value: null,
+      numeric_value: q.reverse_scored ? 1 : 5, // skor maksimal = 5 setelah reverse
+      answered_at: '',
+    }))
+    const scoresA = computeDimensionScores(modelADims, modelAQuestions, answersA)
+    expect(scoresA).toHaveLength(8)
+    for (const s of scoresA) {
+      expect(s.normalized_score).toBe(100)
+      expect(s.interpretation_code).toBe('strong')
+    }
+
+    const modelBDims = UPGRADED_DIMENSIONS.filter(
+      (d) => d.questionnaire_version_id === MODEL_B_VERSION_ID
+    )
+    const answersB: AssessmentAnswer[] = modelBQuestions.map((q, idx) => ({
+      id: `ans-b-${idx}`,
+      attempt_id: 'att-b',
+      question_id: q.id,
+      selected_option_id: null,
+      answer_value: null,
+      numeric_value: q.reverse_scored ? 1 : 5,
+      answered_at: '',
+    }))
+    const scoresB = computeDimensionScores(modelBDims, modelBQuestions, answersB)
+    expect(scoresB).toHaveLength(8)
+    for (const s of scoresB) {
+      expect(s.normalized_score).toBe(100)
+      expect(s.interpretation_code).toBe('strong')
+    }
   })
 })
