@@ -29,42 +29,11 @@ const ADMIN_NAV = [
 ]
 
 export function AdminLayout({ children }: { children: ReactNode }) {
-  const { user, logout, isDemoMode, switchDemoRole } = useAuth()
+  const { user, logout } = useAuth()
   const navigate = useNavigate()
 
   return (
     <div className="min-h-screen jurnal-paper flex flex-col text-[#17234D]">
-      {isDemoMode && (
-        <div className="bg-[#17234D] text-white text-xs py-1.5 px-4 flex flex-wrap items-center justify-between gap-2">
-          <span>
-            Mode Demo Admin — Login sebagai <strong>{user?.full_name}</strong> ({user?.role})
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                void switchDemoRole('parent').then(() =>
-                  navigate('/app/dashboard')
-                )
-              }
-              className="px-2.5 py-0.5 rounded bg-white/15 hover:bg-[#FFF06A] hover:text-[#17234D] font-bold cursor-pointer"
-            >
-              Pindah ke Orang Tua
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                void switchDemoRole(
-                  user?.role === 'super_admin' ? 'admin' : 'super_admin'
-                )
-              }
-              className="px-2.5 py-0.5 rounded bg-[#FFF06A] text-[#17234D] font-bold cursor-pointer"
-            >
-              Ganti ke {user?.role === 'super_admin' ? 'Admin' : 'Super Admin'}
-            </button>
-          </div>
-        </div>
-      )}
 
       <div className="flex-1 flex flex-col lg:flex-row">
         <aside className="lg:w-64 bg-[#E4ECFD] border-b-2 lg:border-b-0 lg:border-r-2 border-[#17234D] p-4 flex flex-col shrink-0">

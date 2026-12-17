@@ -1210,8 +1210,18 @@ insert into public.products (
     'Rincian skor per dimensi, grafik profil, strategi belajar personal, dan ide rutinitas rumah.',
     'Buka laporan lengkap hasil observasi anak Anda yang mencakup rincian setiap dimensi, interpretasi ramah non-diagnostik, strategi belajar praktis, rekomendasi aktivitas sesuai usia, dan ide rutinitas harian yang aman.',
     'report',
-    99000, 'IDR', 1, 12,
+    49000, 'IDR', 1, 12,
     array['laporan', 'premium', 'profil-belajar'],
+    true, true
+  ),
+  (
+    'paket-lengkap-laporan-edukasi',
+    'Paket Lengkap: Laporan Premium + Modul Edukasi Digital',
+    'Hemat! Dapatkan Laporan Lengkap Profil Observasi sekaligus paket E-Book & Worksheet sesuai usia anak.',
+    'Paket bundling paling lengkap untuk orang tua: membuka Laporan Lengkap hasil observasi anak beserta koleksi E-Book rutinitas & Worksheet latihan fokus belajar di rumah.',
+    'digital_bundle',
+    99000, 'IDR', 1, 12,
+    array['paket-lengkap', 'bundle', 'laporan', 'ebook', 'worksheet'],
     true, true
   ),
   (
@@ -1230,7 +1240,7 @@ insert into public.products (
     '60 lembar aktivitas cetak untuk melatih fokus mengerjakan tugas, manajemen waktu, dan gaya belajar VARK.',
     'Modul cetak interaktif bagi anak usia sekolah dasar untuk mengenali cara belajar favorit mereka (Visual, Auditori, Baca-Tulis, Kinestetik) serta membangun kebiasaan belajar tanpa drama.',
     'worksheet',
-    89000, 'IDR', 6, 12,
+    79000, 'IDR', 6, 12,
     array['sekolah-dasar', 'fokus', 'vark', 'worksheet'],
     true, true
   ),
@@ -1244,7 +1254,13 @@ insert into public.products (
     array['temperamen', 'komunikasi', 'parenting', 'regulasi-emosi'],
     true, true
   )
-on conflict (slug) do nothing;
+on conflict (slug) do update set
+  title = excluded.title,
+  short_description = excluded.short_description,
+  description = excluded.description,
+  price_amount = excluded.price_amount,
+  is_published = excluded.is_published,
+  is_active = excluded.is_active;
 
 -- ---------- NOTES FOR IMPLEMENTERS ----------
 -- 1. Publish a questionnaire version only after questions/options/scoring are reviewed.

@@ -1,55 +1,15 @@
-import { Menu, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { Menu, ShieldCheck, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/AuthContext'
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { user, logout, isDemoMode, switchDemoRole } = useAuth()
+  const { user, logout } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   const navigate = useNavigate()
 
-  const handleDemoSwitch = async (role: 'parent' | 'admin' | 'super_admin') => {
-    await switchDemoRole(role)
-    navigate(role === 'parent' ? '/app/dashboard' : '/admin')
-  }
-
   return (
     <div className="min-h-screen flex flex-col jurnal-paper text-[#17234D]">
-      {isDemoMode && (
-        <div className="no-print bg-[#17234D] text-white text-xs py-2 px-4 border-b-2 border-[#17234D]">
-          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#FFF06A] shrink-0" />
-              <span>
-                <strong>Mode Demo Lokal</strong> (tersimpan di browser). Coba cepat sebagai:
-              </span>
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleDemoSwitch('parent')}
-                className="px-2.5 py-0.5 rounded bg-white/15 hover:bg-[#FFF06A] hover:text-[#17234D] font-bold transition cursor-pointer"
-              >
-                Orang Tua
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDemoSwitch('admin')}
-                className="px-2.5 py-0.5 rounded bg-white/15 hover:bg-[#FFF06A] hover:text-[#17234D] font-bold transition cursor-pointer"
-              >
-                Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDemoSwitch('super_admin')}
-                className="px-2.5 py-0.5 rounded bg-[#FFF06A] text-[#17234D] hover:bg-[#B8F2D0] font-bold transition cursor-pointer"
-              >
-                Super Admin
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       <header className="no-print sticky top-0 z-30 bg-white border-b-2 border-[#17234D]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">

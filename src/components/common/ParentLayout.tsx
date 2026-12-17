@@ -20,36 +20,11 @@ const NAV_ITEMS = [
 ]
 
 export function ParentLayout({ children }: { children: ReactNode }) {
-  const { user, logout, isDemoMode, switchDemoRole } = useAuth()
+  const { user, logout } = useAuth()
   const navigate = useNavigate()
 
   return (
     <div className="min-h-screen jurnal-paper flex flex-col text-[#17234D]">
-      {isDemoMode && (
-        <div className="no-print bg-[#17234D] text-white text-xs py-1.5 px-4 flex flex-wrap items-center justify-between gap-2">
-          <span>
-            Mode Demo Lokal — Login sebagai <strong>{user?.full_name}</strong> ({user?.role})
-          </span>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => void switchDemoRole('admin').then(() => navigate('/admin'))}
-              className="px-2.5 py-0.5 rounded bg-white/15 hover:bg-[#FFF06A] hover:text-[#17234D] font-bold cursor-pointer"
-            >
-              Pindah ke Admin
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                void switchDemoRole('super_admin').then(() => navigate('/admin'))
-              }
-              className="px-2.5 py-0.5 rounded bg-[#FFF06A] text-[#17234D] font-bold cursor-pointer"
-            >
-              Super Admin
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Jurnal Tumbuh Top Folder-Tab Header */}
       <header className="no-print bg-[#E4ECFD] border-b-2 border-[#17234D] px-4 sm:px-6 pt-4">

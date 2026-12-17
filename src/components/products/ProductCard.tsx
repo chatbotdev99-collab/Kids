@@ -11,6 +11,7 @@ interface ProductCardProps {
 
 const COVER_BG: Record<string, string> = {
   report: 'bg-[#FFF06A]',
+  digital_bundle: 'bg-[#FFF06A]',
   ebook: 'bg-[#B8F2D0]',
   worksheet: 'bg-[#BFE3FF]',
   video: 'bg-[#FFC4DA]',

@@ -36,7 +36,7 @@ export function PublicProductsPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {['all', 'report', 'ebook', 'worksheet', 'video'].map((t) => (
+          {['all', 'report', 'digital_bundle', 'ebook', 'worksheet', 'video'].map((t) => (
             <button
               key={t}
               type="button"
