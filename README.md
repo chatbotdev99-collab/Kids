@@ -32,9 +32,8 @@ npm run dev
 
 ### Mode Produksi (Supabase)
 1. Salin `.env.example` menjadi `.env` lalu isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
-2. Jalankan migrasi SQL secara berurutan di Supabase SQL Editor:
-   - `supabase/migrations/001_initial_schema.sql`
-   - `supabase/migrations/002_rpc_and_draft_seed.sql`
+2. Jalankan migrasi SQL tunggal di Supabase SQL Editor:
+   - `001_initial_schema.sql` (identik dengan `supabase/migrations/001_initial_schema.sql`)
 3. Deploy Supabase Edge Functions:
    - `supabase/functions/submit-assessment`
    - `supabase/functions/create-checkout`
