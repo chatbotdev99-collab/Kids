@@ -711,12 +711,11 @@ export const dataService = {
 
   async submitAssessment(parentId: string, attemptId: string): Promise<string> {
     if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.functions.invoke(
-        'submit-assessment',
-        { body: { attemptId } }
-      )
+      const { data, error } = await supabase.rpc('submit_assessment_rpc', {
+        _attempt_id: attemptId,
+      })
       if (error) throw new Error(error.message)
-      return (data as { resultId: string }).resultId
+      return data as string
     }
 
     const state = loadState()
@@ -1049,18 +1048,13 @@ export const dataService = {
     relatedResultId?: string | null
   }): Promise<Order> {
     if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase.functions.invoke(
-        'create-checkout',
-        {
-          body: {
-            productId: params.productId,
-            childId: params.childId ?? null,
-            relatedResultId: params.relatedResultId ?? null,
-          },
-        }
-      )
+      const { data, error } = await supabase.rpc('create_checkout_order_rpc', {
+        _product_id: params.productId,
+        _child_id: params.childId ?? null,
+        _related_result_id: params.relatedResultId ?? null,
+      })
       if (error) throw new Error(error.message)
-      return (data as { order: Order }).order
+      return data as Order
     }
 
     const state = loadState()

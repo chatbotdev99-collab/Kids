@@ -946,6 +946,259 @@ $$;
 -- Restrict direct browser execution of fulfill_verified_payment
 revoke all on function public.fulfill_verified_payment(uuid, text, text, text, bigint, jsonb) from public, anon, authenticated;
 
+-- ---------- SERVER-SIDE CHECKOUT ORDER RPC (ANTI PRICE TAMPERING) ----------
+create or replace function public.create_checkout_order_rpc(
+  _product_id uuid,
+  _child_id uuid default null,
+  _related_result_id uuid default null
+)
+returns public.orders
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_product public.products%rowtype;
+  v_order public.orders%rowtype;
+  v_order_number text;
+begin
+  if v_uid is null then
+    raise exception 'Unauthorized';
+  end if;
+
+  select * into v_product
+  from public.products
+  where id = _product_id and is_published = true and is_active = true;
+
+  if not found then
+    raise exception 'Product not found or inactive';
+  end if;
+
+  if _child_id is not null and not public.owns_child(_child_id, v_uid) then
+    raise exception 'Invalid child ownership';
+  end if;
+
+  v_order_number := 'ORD-' || to_char(now(), 'YYYYMMDD') || '-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
+
+  insert into public.orders (
+    parent_id, child_id, order_number, status,
+    subtotal_amount, discount_amount, total_amount, currency
+  ) values (
+    v_uid, _child_id, v_order_number, 'pending',
+    v_product.price_amount, 0, v_product.price_amount, v_product.currency
+  )
+  returning * into v_order;
+
+  insert into public.order_items (
+    order_id, product_id, item_name_snapshot, product_type_snapshot,
+    quantity, unit_price_amount, total_price_amount, related_result_id
+  ) values (
+    v_order.id, v_product.id, v_product.title, v_product.product_type,
+    1, v_product.price_amount, v_product.price_amount, _related_result_id
+  );
+
+  return v_order;
+end;
+$$;
+
+grant execute on function public.create_checkout_order_rpc(uuid, uuid, uuid) to authenticated;
+
+-- ---------- SERVER-SIDE IDEMPOTENT ASSESSMENT SUBMIT & SCORING RPC ----------
+create or replace function public.submit_assessment_rpc(_attempt_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_attempt public.assessment_attempts%rowtype;
+  v_existing_result_id uuid;
+  v_missing_count int;
+  v_result_id uuid;
+  v_dim record;
+  v_raw_sum numeric;
+  v_ans_count int;
+  v_norm numeric;
+  v_interp_code text;
+  v_interp_text text;
+  v_top_dim_name text := null;
+  v_top_dim_score numeric := -1;
+  v_needs_support boolean := false;
+  v_age_label text;
+  v_summary_title text;
+  v_highlights jsonb := '[]'::jsonb;
+  v_idx int := 0;
+begin
+  if v_uid is null then
+    raise exception 'Unauthorized';
+  end if;
+
+  select * into v_attempt
+  from public.assessment_attempts
+  where id = _attempt_id and parent_id = v_uid
+  for update;
+
+  if not found then
+    raise exception 'Assessment attempt not found';
+  end if;
+
+  -- Idempotency check
+  select id into v_existing_result_id
+  from public.assessment_results
+  where attempt_id = _attempt_id;
+
+  if found then
+    return v_existing_result_id;
+  end if;
+
+  -- Required questions validation
+  select count(*) into v_missing_count
+  from public.questions q
+  where q.questionnaire_version_id = v_attempt.questionnaire_version_id
+    and q.is_active = true
+    and q.is_required = true
+    and not exists (
+      select 1 from public.assessment_answers a
+      where a.attempt_id = _attempt_id and a.question_id = q.id
+    );
+
+  if v_missing_count > 0 then
+    raise exception 'Masih ada % pertanyaan wajib yang belum dijawab.', v_missing_count;
+  end if;
+
+  v_age_label := case
+    when v_attempt.age_months_snapshot > 0
+      then v_attempt.age_years_snapshot || ' tahun ' || v_attempt.age_months_snapshot || ' bulan'
+    else v_attempt.age_years_snapshot || ' tahun'
+  end;
+
+  insert into public.assessment_results (
+    attempt_id, parent_id, child_id, summary_title,
+    free_summary, premium_report, scoring_version
+  ) values (
+    v_attempt.id, v_attempt.parent_id, v_attempt.child_id,
+    'Ringkasan Observasi ' || v_attempt.child_name_snapshot,
+    '{}'::jsonb, '{}'::jsonb, 'v1.0-draft'
+  )
+  returning id into v_result_id;
+
+  for v_dim in
+    select * from public.assessment_dimensions
+    where questionnaire_version_id = v_attempt.questionnaire_version_id
+    order by display_order
+  loop
+    v_idx := v_idx + 1;
+    select
+      coalesce(sum(case when q.reverse_scored then 6 - a.numeric_value else a.numeric_value end), 0),
+      count(a.id)
+    into v_raw_sum, v_ans_count
+    from public.questions q
+    left join public.assessment_answers a
+      on a.question_id = q.id and a.attempt_id = _attempt_id
+    where q.dimension_id = v_dim.id and q.is_active = true and a.numeric_value is not null;
+
+    v_norm := case when v_ans_count > 0 then round((v_raw_sum / (v_ans_count * 5.0)) * 100) else 0 end;
+
+    if v_norm >= 75 then
+      v_interp_code := 'strong';
+      v_interp_text := 'Area ini terlihat menonjol dalam pengamatan harian Anda. Manfaatkan kekuatan ini sebagai jembatan aktivitas belajar sehari-hari.';
+    elsif v_norm < 50 then
+      v_interp_code := 'needs_support';
+      v_interp_text := 'Area ini dapat memperoleh manfaat dari pendampingan bertahap di rumah. Bila dirasa mengganggu keseharian anak, pertimbangkan berdiskusi dengan tenaga profesional.';
+      v_needs_support := true;
+    else
+      v_interp_code := 'balanced';
+      v_interp_text := 'Area ini berkembang cukup seimbang sesuai pengamatan saat ini. Rutinitas yang konsisten akan membantu anak terus bertumbuh.';
+    end if;
+
+    if v_norm > v_top_dim_score then
+      v_top_dim_score := v_norm;
+      v_top_dim_name := v_dim.name;
+    end if;
+
+    insert into public.result_dimensions (
+      result_id, dimension_code, dimension_name,
+      raw_score, normalized_score, interpretation_code, interpretation_text,
+      is_visible_in_free_report
+    ) values (
+      v_result_id, v_dim.code, v_dim.name,
+      v_raw_sum, v_norm, v_interp_code, v_interp_text,
+      v_idx <= 2
+    );
+
+    if v_idx <= 2 then
+      v_highlights := v_highlights || jsonb_build_array(jsonb_build_object(
+        'dimension_code', v_dim.code,
+        'dimension_name', v_dim.name,
+        'summary', v_interp_text
+      ));
+    end if;
+  end loop;
+
+  v_summary_title := case
+    when v_top_dim_name is not null
+      then 'Profil Observasi ' || v_attempt.child_name_snapshot || ': Menonjol di ' || v_top_dim_name
+    else 'Ringkasan Observasi ' || v_attempt.child_name_snapshot
+  end;
+
+  update public.assessment_results
+  set
+    summary_title = v_summary_title,
+    free_summary = jsonb_build_object(
+      'headline', v_summary_title,
+      'overview', 'Berdasarkan pengamatan Anda terhadap ' || v_attempt.child_name_snapshot || ' (' || v_age_label || '), terlihat pola kebiasaan dan preferensi belajar yang unik.',
+      'age_label', v_age_label,
+      'questionnaire_label', case when v_attempt.questionnaire_code_snapshot = 'MODEL_A_1_5' then 'Model A (Usia 1–5 Tahun)' else 'Model B (Usia 6–12 Tahun)' end,
+      'highlights', v_highlights,
+      'starter_tips', jsonb_build_array(
+        'Luangkan 15 menit setiap hari untuk berinteraksi penuh perhatian bersama anak tanpa distraksi gawai.',
+        'Gunakan pujian yang menghargai usaha anak agar rasa percaya dirinya bertumbuh alami.',
+        'Berikan pengingat transisi 5 menit sebelum berpindah aktivitas agar anak lebih siap.'
+      )
+    ),
+    premium_report = jsonb_build_object(
+      'questionnaire_version_id', v_attempt.questionnaire_version_id,
+      'questionnaire_title', v_attempt.questionnaire_code_snapshot,
+      'learning_strategies', jsonb_build_array(
+        'Gabungkan aktivitas visual dan praktik langsung saat mendampingi belajar.',
+        'Bagi sesi belajar menjadi blok singkat 15–20 menit diselingi jeda istirahat.'
+      ),
+      'daily_routines', jsonb_build_array(
+        'Susun jadwal visual sederhana agar anak memahami urutan kegiatan harian.',
+        'Jaga konsistensi jam tidur dan bangun untuk mendukung regulasi emosi.'
+      ),
+      'home_activities', jsonb_build_array(
+        'Permainan eksplorasi atau papan permainan keluarga untuk melatih giliran dan fokus.',
+        'Membaca bersama secara interaktif dengan pertanyaan terbuka.'
+      ),
+      'professional_note', case
+        when v_needs_support then 'Beberapa dimensi menunjukkan area yang dapat memperoleh manfaat dari dukungan tambahan. Pertimbangkan berdiskusi dengan tenaga profesional tumbuh kembang bila dirasa perlu.'
+        else null
+      end
+    )
+  where id = v_result_id;
+
+  update public.assessment_attempts
+  set status = 'scored', submitted_at = now(), scored_at = now()
+  where id = _attempt_id;
+
+  return v_result_id;
+end;
+$$;
+
+grant execute on function public.submit_assessment_rpc(uuid) to authenticated;
+
+-- ---------- INITIAL PUBLIC FAQ SEED ----------
+insert into public.cms_contents (slug, content_type, title, body, category, display_order, is_published)
+values
+  ('apakah-ini-diagnosis-medis', 'faq', 'Apakah hasil asesmen ini merupakan diagnosis medis atau psikologis?', 'Tidak. Seluruh hasil pada platform ini bersifat edukatif berdasarkan observasi orang tua, bukan diagnosis medis, psikologis, ADHD, autisme, atau penilaian klinis.', 'Umum', 1, true),
+  ('bagaimana-pemilihan-model-kuesioner', 'faq', 'Bagaimana sistem memilih Model A atau Model B untuk anak saya?', 'Sistem menghitung umur anak secara otomatis dari tanggal lahir. Anak usia 1–5 tahun diarahkan ke Model A, dan usia 6–12 tahun diarahkan ke Model B.', 'Asesmen', 2, true),
+  ('apakah-jawaban-tersimpan-otomatis', 'faq', 'Apakah saya harus menyelesaikan kuesioner sekaligus?', 'Tidak harus. Setiap jawaban tersimpan otomatis sebagai draft sehingga dapat dilanjutkan kapan saja.', 'Asesmen', 3, true),
+  ('keamanan-data-anak', 'faq', 'Bagaimana privasi dan keamanan data anak saya dijaga?', 'Kami hanya meminta nama panggilan dan tanggal lahir. Data dilindungi Row Level Security (RLS) sehingga hanya akun orang tua pemiliknya yang dapat mengakses.', 'Privasi', 4, true)
+on conflict (slug) do nothing;
+
 -- ---------- INITIAL COMPANY-OWNED DIGITAL PRODUCTS ----------
 insert into public.products (
   slug, title, short_description, description, product_type,
