@@ -28,7 +28,7 @@ async function main() {
     process.exit(1)
   }
 
-  const sqlPath = path.join(rootDir, '001_initial_schema.sql')
+  const sqlPath = path.join(rootDir, 'supabase', 'migrations', '001_initial_schema.sql')
   const sql = fs.readFileSync(sqlPath, 'utf8')
 
   const client = new Client({
