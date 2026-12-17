@@ -21,31 +21,29 @@ export function QuestionCard({
   const options = question.options ?? []
 
   return (
-    <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8">
+    <div className="jurnal-card p-6 sm:p-8 border-l-[10px] border-l-[#2448C8]">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         {dimensionName && (
-          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800">
-            {dimensionName}
-          </span>
+          <span className="jurnal-tag bg-[#BFE3FF]">{dimensionName}</span>
         )}
-        <span className="text-xs font-medium text-slate-400">
+        <span className="font-hand text-lg font-bold text-[#2448C8]">
           Pertanyaan {index + 1} dari {total}
           {question.is_required ? ' • Wajib' : ' • Opsional'}
         </span>
       </div>
 
-      <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug mb-3">
+      <h2 className="font-display text-xl sm:text-2xl font-extrabold text-[#17234D] leading-snug mb-3">
         {question.prompt}
       </h2>
 
       {question.help_text && (
-        <div className="flex items-start gap-2 text-xs sm:text-sm text-slate-500 bg-stone-50 rounded-xl p-3 mb-6">
-          <Info className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 text-xs sm:text-sm text-[#56608A] bg-[#EEF3FF] border border-[#DCE6F7] rounded-lg p-3 mb-6">
+          <Info className="w-4 h-4 text-[#2448C8] shrink-0 mt-0.5" />
           <span>{question.help_text}</span>
         </div>
       )}
 
-      <div className="space-y-2.5">
+      <div className="divide-y divide-[#DCE6F7] border-t border-b border-[#DCE6F7]">
         {options.map((option) => {
           const isSelected = selectedOptionId === option.id
           return (
@@ -53,18 +51,18 @@ export function QuestionCard({
               key={option.id}
               type="button"
               onClick={() => onSelect(option)}
-              className={`w-full text-left px-4 py-3.5 rounded-2xl border-2 transition flex items-center justify-between gap-3 cursor-pointer ${
+              className={`w-full text-left py-3.5 transition flex items-center justify-between gap-3 cursor-pointer ${
                 isSelected
-                  ? 'border-teal-600 bg-teal-50/70 text-teal-950 font-semibold'
-                  : 'border-stone-200 hover:border-teal-300 hover:bg-stone-50 text-slate-700'
+                  ? 'bg-[#FFF06A] px-3.5 font-extrabold text-[#17234D] border-y-[1.5px] border-[#17234D]'
+                  : 'px-1.5 hover:bg-[#EEF3FF]/70 text-[#17234D] font-semibold'
               }`}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3.5">
                 <span
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                  className={`w-8 h-8 rounded-full border-2 border-[#17234D] flex items-center justify-center text-xs font-extrabold shrink-0 ${
                     isSelected
-                      ? 'bg-teal-600 text-white'
-                      : 'bg-stone-100 text-slate-600'
+                      ? 'bg-[#2448C8] text-white'
+                      : 'bg-white text-[#17234D]'
                   }`}
                 >
                   {option.option_code}
@@ -72,7 +70,7 @@ export function QuestionCard({
                 <span className="text-sm sm:text-base">{option.label}</span>
               </div>
               {isSelected && (
-                <CheckCircle2 className="w-5 h-5 text-teal-600 shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-[#2448C8] shrink-0" />
               )}
             </button>
           )

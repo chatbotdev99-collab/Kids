@@ -50,19 +50,19 @@ export function AdminContentPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Halaman Publik</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Konten &amp; FAQ
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#56608A]">
             Kelola daftar pertanyaan umum (FAQ) dan konten edukatif publik.
           </p>
         </div>
 
-        <form
-          onSubmit={handleAddFaq}
-          className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"
-        >
-          <div className="font-bold text-sm text-slate-900">Tambah FAQ Baru</div>
+        <form onSubmit={handleAddFaq} className="jurnal-card p-5 space-y-3">
+          <div className="font-display font-extrabold text-sm text-[#17234D]">
+            Tambah FAQ Baru
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
@@ -70,14 +70,14 @@ export function AdminContentPage() {
               placeholder="Pertanyaan FAQ"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm sm:col-span-2"
+              className="px-3 py-2 text-sm sm:col-span-2"
             />
             <input
               type="text"
               placeholder="Kategori (Umum / Asesmen / Privasi)"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              className="px-3 py-2 text-sm"
             />
           </div>
           <textarea
@@ -86,27 +86,23 @@ export function AdminContentPage() {
             placeholder="Jawaban yang jelas dan ramah orang tua..."
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            className="w-full px-3 py-2 text-sm"
           />
-          <button
-            type="submit"
-            className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer"
-          >
+          <button type="submit" className="jurnal-btn text-xs px-4 py-2">
             Simpan FAQ
           </button>
         </form>
 
         <div className="space-y-2.5">
           {contents.map((c) => (
-            <div
-              key={c.id}
-              className="bg-white rounded-2xl border border-slate-200 p-4 space-y-1"
-            >
-              <div className="text-xs font-semibold text-teal-700">
+            <div key={c.id} className="jurnal-card p-4 space-y-1">
+              <div className="jurnal-tag bg-[#EEF3FF] text-[11px]">
                 {c.content_type.toUpperCase()} • {c.category}
               </div>
-              <div className="font-bold text-sm text-slate-900">{c.title}</div>
-              <p className="text-xs text-slate-600">{c.body}</p>
+              <div className="font-display font-extrabold text-sm text-[#17234D] pt-1">
+                {c.title}
+              </div>
+              <p className="text-xs text-[#56608A]">{c.body}</p>
             </div>
           ))}
         </div>
@@ -144,18 +140,19 @@ export function AdminUsersPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Hak Akses</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Pengguna &amp; Role
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#56608A]">
             Perubahan role hanya diizinkan untuk <strong>Super Admin</strong>{' '}
             dan dilindungi oleh trigger server-side.
           </p>
         </div>
 
         {!isSuperAdmin && (
-          <div className="bg-amber-50 border border-amber-200 text-amber-950 text-xs rounded-2xl p-4 flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 shrink-0" />
+          <div className="jurnal-note p-4 text-xs text-[#17234D] flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-[#2448C8] shrink-0" />
             <span>
               Anda masuk sebagai <strong>Admin</strong>. Pengubahan role
               pengguna dinonaktifkan — hanya Super Admin yang dapat mengubah
@@ -165,14 +162,14 @@ export function AdminUsersPage() {
         )}
 
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl p-3">
+          <div className="bg-[#FFC4DA] border-[1.5px] border-[#17234D] text-[#17234D] text-xs font-bold rounded-lg p-3">
             {error}
           </div>
         )}
 
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+        <div className="jurnal-card overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs text-slate-500 uppercase">
+            <thead className="bg-[#E4ECFD] border-b-[1.5px] border-[#17234D] text-xs font-extrabold text-[#17234D] uppercase">
               <tr>
                 <th className="px-4 py-3">Nama</th>
                 <th className="px-4 py-3">Email</th>
@@ -180,13 +177,13 @@ export function AdminUsersPage() {
                 <th className="px-4 py-3">Terdaftar</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#DCE6F7]">
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-4 py-3 font-semibold text-slate-900">
+                  <td className="px-4 py-3 font-display font-bold text-[#17234D]">
                     {u.full_name}
                   </td>
-                  <td className="px-4 py-3 text-slate-600">{u.email}</td>
+                  <td className="px-4 py-3 text-[#56608A]">{u.email}</td>
                   <td className="px-4 py-3">
                     {isSuperAdmin ? (
                       <select
@@ -194,19 +191,19 @@ export function AdminUsersPage() {
                         onChange={(e) =>
                           void handleRoleChange(u.id, e.target.value as AppRole)
                         }
-                        className="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold bg-white"
+                        className="px-2.5 py-1 text-xs font-bold"
                       >
                         <option value="parent">parent</option>
                         <option value="admin">admin</option>
                         <option value="super_admin">super_admin</option>
                       </select>
                     ) : (
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                      <span className="jurnal-tag bg-[#EEF3FF] text-[11px]">
                         {u.role}
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-500">
+                  <td className="px-4 py-3 text-xs text-[#56608A]">
                     {formatDateTimeID(u.created_at)}
                   </td>
                 </tr>
@@ -230,15 +227,18 @@ export function AdminAuditLogsPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Audit Logs</h1>
-          <p className="text-sm text-slate-600">
+          <div className="jurnal-label">Rekam Jejak Sistem</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
+            Audit Logs
+          </h1>
+          <p className="text-sm text-[#56608A]">
             Catatan seluruh tindakan administratif penting pada sistem.
           </p>
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+        <div className="jurnal-card overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs text-slate-500 uppercase">
+            <thead className="bg-[#E4ECFD] border-b-[1.5px] border-[#17234D] text-xs font-extrabold text-[#17234D] uppercase">
               <tr>
                 <th className="px-4 py-3">Waktu</th>
                 <th className="px-4 py-3">Aktor</th>
@@ -247,24 +247,24 @@ export function AdminAuditLogsPage() {
                 <th className="px-4 py-3">Metadata</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#DCE6F7]">
               {logs.map((log) => (
                 <tr key={log.id}>
-                  <td className="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
+                  <td className="px-4 py-3 text-xs text-[#56608A] whitespace-nowrap">
                     {formatDateTimeID(log.created_at)}
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-800">
+                  <td className="px-4 py-3 font-bold text-[#17234D]">
                     {log.actor_name ?? log.actor_id ?? 'Sistem'}
                   </td>
                   <td className="px-4 py-3">
-                    <span className="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded">
+                    <span className="jurnal-tag bg-[#FFF06A] font-mono text-[11px]">
                       {log.action}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-xs text-slate-600">
+                  <td className="px-4 py-3 text-xs text-[#56608A]">
                     {log.entity_table}
                   </td>
-                  <td className="px-4 py-3 text-xs font-mono text-slate-500">
+                  <td className="px-4 py-3 text-xs font-mono text-[#56608A]">
                     {JSON.stringify(log.metadata)}
                   </td>
                 </tr>

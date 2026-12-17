@@ -51,65 +51,60 @@ export function SettingsPage() {
     <ParentLayout>
       <div className="max-w-2xl space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Keamanan &amp; Kontrol Data</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Pengaturan Akun &amp; Privasi
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#56608A] mt-1">
             Kelola informasi orang tua, persetujuan privasi, serta hak ekspor
             dan penghapusan data.
           </p>
         </div>
 
-        <form
-          onSubmit={handleSave}
-          className="bg-white rounded-3xl border border-stone-200 p-6 space-y-4"
-        >
-          <h2 className="font-bold text-slate-900">Profil Orang Tua / Wali</h2>
+        <form onSubmit={handleSave} className="jurnal-card p-6 space-y-4">
+          <h2 className="font-display font-extrabold text-[#17234D]">
+            Profil Orang Tua / Wali
+          </h2>
           {savedMsg && (
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl p-3 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="bg-[#B8F2D0] border-[1.5px] border-[#17234D] text-[#17234D] text-xs font-bold rounded-lg p-3 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#2448C8]" />
               <span>{savedMsg}</span>
             </div>
           )}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Nama Lengkap
-            </label>
+            <label className="jurnal-label block mb-1">Nama Lengkap</label>
             <input
               type="text"
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"
+              className="w-full px-3.5 py-2.5 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="jurnal-label block mb-1">
               Nomor Telepon / WhatsApp
             </label>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"
+              className="w-full px-3.5 py-2.5 text-sm"
             />
           </div>
-          <button
-            type="submit"
-            className="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl cursor-pointer"
-          >
+          <button type="submit" className="jurnal-btn text-sm px-5 py-2.5">
             Simpan Perubahan
           </button>
         </form>
 
         {/* Consents */}
-        <div className="bg-white rounded-3xl border border-stone-200 p-6 space-y-3">
-          <div className="flex items-center gap-2 font-bold text-slate-900">
-            <ShieldCheck className="w-5 h-5 text-teal-700" />
+        <div className="jurnal-card p-6 space-y-3">
+          <div className="flex items-center gap-2 font-display font-extrabold text-[#17234D]">
+            <ShieldCheck className="w-5 h-5 text-[#2448C8]" />
             <span>Catatan Persetujuan Privasi</span>
           </div>
           {consents.length === 0 ? (
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#56608A]">
               Belum ada catatan persetujuan tersimpan.
             </p>
           ) : (
@@ -117,17 +112,19 @@ export function SettingsPage() {
               {consents.map((c) => (
                 <div
                   key={c.id}
-                  className="text-xs bg-stone-50 rounded-xl p-3 border border-stone-200 flex items-center justify-between"
+                  className="text-xs bg-[#EEF3FF] rounded-lg p-3 border-[1.5px] border-[#17234D] flex items-center justify-between"
                 >
                   <div>
-                    <div className="font-semibold text-slate-800">
+                    <div className="font-bold text-[#17234D]">
                       {c.consent_type} ({c.policy_version})
                     </div>
-                    <div className="text-slate-500">
+                    <div className="text-[#56608A]">
                       Disetujui pada {formatDateTimeID(c.accepted_at)}
                     </div>
                   </div>
-                  <span className="text-emerald-700 font-semibold">Aktif</span>
+                  <span className="jurnal-tag bg-[#B8F2D0] text-[11px]">
+                    Aktif
+                  </span>
                 </div>
               ))}
             </div>
@@ -135,28 +132,30 @@ export function SettingsPage() {
         </div>
 
         {/* Data export & deletion */}
-        <div className="bg-white rounded-3xl border border-stone-200 p-6 space-y-4">
-          <h2 className="font-bold text-slate-900">Kontrol Data Pribadi</h2>
+        <div className="jurnal-card p-6 space-y-4">
+          <h2 className="font-display font-extrabold text-[#17234D]">
+            Kontrol Data Pribadi
+          </h2>
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => void handleExport()}
-              className="inline-flex items-center gap-2 border border-stone-300 hover:bg-stone-50 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer"
+              className="jurnal-btn jurnal-btn-white inline-flex items-center gap-2 text-xs px-4 py-2.5"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-4 h-4 text-[#2448C8]" />
               <span>Ekspor Data Saya (JSON)</span>
             </button>
             <button
               type="button"
               onClick={() => setDeleteRequested(true)}
-              className="inline-flex items-center gap-2 border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer"
+              className="jurnal-btn jurnal-btn-white inline-flex items-center gap-2 text-xs px-4 py-2.5"
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-4 h-4 text-[#F06A9C]" />
               <span>Ajukan Penghapusan Data</span>
             </button>
           </div>
           {deleteRequested && (
-            <div className="bg-amber-50 border border-amber-200 text-amber-950 text-xs rounded-xl p-3">
+            <div className="jurnal-note p-4 text-xs text-[#17234D]">
               Permintaan penghapusan akun &amp; seluruh data anak telah dicatat.
               Tim privasi akan memproses sesuai kebijakan retensi data yang
               berlaku.

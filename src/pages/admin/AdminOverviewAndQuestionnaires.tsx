@@ -36,17 +36,29 @@ export function AdminDashboardPage() {
   }, [])
 
   const cards = [
-    { label: 'Total Pengguna', value: stats.totalUsers, icon: Users },
+    {
+      label: 'Total Pengguna',
+      value: stats.totalUsers,
+      icon: Users,
+      bg: 'bg-[#BFE3FF]',
+    },
     {
       label: 'Asesmen Selesai',
       value: stats.completedAssessments,
       icon: ClipboardList,
+      bg: 'bg-[#B8F2D0]',
     },
-    { label: 'Pesanan Lunas', value: stats.paidOrders, icon: Receipt },
+    {
+      label: 'Pesanan Lunas',
+      value: stats.paidOrders,
+      icon: Receipt,
+      bg: 'bg-[#FFF06A]',
+    },
     {
       label: 'Total Pendapatan',
       value: formatCurrencyIDR(stats.totalRevenue),
       icon: Package,
+      bg: 'bg-[#FFC4DA]',
     },
   ]
 
@@ -54,10 +66,11 @@ export function AdminDashboardPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Panel Operasional</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Ringkasan Admin
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#56608A]">
             Pantau operasional kuesioner, katalog produk edukasi, dan transaksi.
           </p>
         </div>
@@ -68,13 +81,13 @@ export function AdminDashboardPage() {
             return (
               <div
                 key={c.label}
-                className="bg-white rounded-2xl border border-slate-200 p-5 space-y-2"
+                className={`${c.bg} rounded-lg border-[1.5px] border-[#17234D] shadow-[4px_4px_0_rgba(23,35,77,0.18)] p-5 space-y-2`}
               >
-                <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-xs font-medium">{c.label}</span>
-                  <Icon className="w-4 h-4 text-teal-700" />
+                <div className="flex items-center justify-between text-[#17234D]">
+                  <span className="text-xs font-bold">{c.label}</span>
+                  <Icon className="w-4 h-4 text-[#2448C8]" />
                 </div>
-                <div className="text-2xl font-extrabold text-slate-900">
+                <div className="font-display text-2xl font-extrabold text-[#17234D] truncate">
                   {c.value}
                 </div>
               </div>
@@ -82,8 +95,10 @@ export function AdminDashboardPage() {
           })}
         </div>
 
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-xs sm:text-sm text-amber-950 space-y-1">
-          <div className="font-bold">Catatan Tata Kelola Privasi</div>
+        <div className="jurnal-note p-5 text-xs sm:text-sm text-[#17234D] space-y-1">
+          <div className="font-display font-extrabold">
+            Catatan Tata Kelola Privasi
+          </div>
           <p>
             Sesuai PRD, admin mengelola struktur kuesioner, konten, produk, dan
             pesanan tanpa membuka jawaban mentah anak secara bebas. Semua
@@ -138,10 +153,11 @@ export function AdminQuestionnairesPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Manajemen Instrumen</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Kuesioner &amp; Versi
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#56608A]">
             Kelola Model A (1–5 thn) dan Model B (6–12 thn). Menerbitkan versi
             baru tidak akan mengubah snapshot hasil asesmen lama.
           </p>
@@ -154,18 +170,22 @@ export function AdminQuestionnairesPage() {
             return (
               <div
                 key={tpl.id}
-                className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4"
+                className={`jurnal-card p-6 space-y-4 border-t-[8px] ${
+                  tpl.code === 'MODEL_A_1_5'
+                    ? 'border-t-[#B8F2D0]'
+                    : 'border-t-[#BFE3FF]'
+                }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="text-xs font-bold text-teal-700">
+                    <div className="jurnal-tag bg-[#EEF3FF] text-[11px] mb-1.5">
                       {tpl.code} • Usia {tpl.age_min_years}–{tpl.age_max_years}{' '}
                       Tahun
                     </div>
-                    <h2 className="text-lg font-bold text-slate-900">
+                    <h2 className="font-display text-lg font-extrabold text-[#17234D]">
                       {tpl.name}
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#56608A] mt-0.5">
                       {tpl.description}
                     </p>
                   </div>
@@ -174,14 +194,14 @@ export function AdminQuestionnairesPage() {
                     onClick={() =>
                       void handleCreateDraft(tpl.id, latestVer?.id)
                     }
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-xl cursor-pointer"
+                    className="jurnal-btn inline-flex items-center gap-1.5 text-xs px-3.5 py-2"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>Buat Versi Draft Baru (Kloning)</span>
                   </button>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {tplVersions.map((ver) => {
                     const qCount = questions.filter(
                       (q) => q.questionnaire_version_id === ver.id && q.is_active
@@ -189,15 +209,17 @@ export function AdminQuestionnairesPage() {
                     return (
                       <div
                         key={ver.id}
-                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-wrap items-center justify-between gap-3"
+                        className="rounded-lg border-[1.5px] border-[#17234D] bg-[#FFFEFA] p-4 flex flex-wrap items-center justify-between gap-3"
                       >
                         <div>
-                          <div className="font-semibold text-sm text-slate-900">
+                          <div className="font-display font-bold text-sm text-[#17234D]">
                             v{ver.version_number} — {ver.title}
                           </div>
-                          <div className="text-xs text-slate-500">
+                          <div className="text-xs text-[#56608A]">
                             {qCount} pertanyaan aktif • Status:{' '}
-                            <strong className="uppercase">{ver.status}</strong>
+                            <strong className="uppercase text-[#2448C8]">
+                              {ver.status}
+                            </strong>
                             {ver.published_at
                               ? ` • Dipublikasikan ${formatDateTimeID(
                                   ver.published_at
@@ -212,7 +234,7 @@ export function AdminQuestionnairesPage() {
                               onClick={() =>
                                 void handleStatus(ver.id, 'published')
                               }
-                              className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg cursor-pointer"
+                              className="jurnal-btn jurnal-btn-yellow inline-flex items-center gap-1 text-xs px-3 py-1.5"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Publish</span>
@@ -224,7 +246,7 @@ export function AdminQuestionnairesPage() {
                               onClick={() =>
                                 void handleStatus(ver.id, 'archived')
                               }
-                              className="inline-flex items-center gap-1 text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg cursor-pointer"
+                              className="jurnal-btn jurnal-btn-white inline-flex items-center gap-1 text-xs px-3 py-1.5"
                             >
                               <Archive className="w-3.5 h-3.5" />
                               <span>Arsipkan</span>
@@ -321,10 +343,11 @@ export function AdminQuestionsPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900">
+            <div className="jurnal-label">Daftar Butir Observasi</div>
+            <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
               Bank Pertanyaan
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-[#56608A]">
               Pertanyaan yang pernah dipakai tidak dihapus permanen; gunakan
               tombol Arsip/Aktif.
             </p>
@@ -332,7 +355,7 @@ export function AdminQuestionsPage() {
           <select
             value={selectedVersionId}
             onChange={(e) => setSelectedVersionId(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium"
+            className="px-3.5 py-2 text-sm font-bold"
           >
             {versions.map((v) => (
               <option key={v.id} value={v.id}>
@@ -343,12 +366,9 @@ export function AdminQuestionsPage() {
         </div>
 
         {/* Add form */}
-        <form
-          onSubmit={handleAdd}
-          className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4"
-        >
-          <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-            <Plus className="w-4 h-4 text-teal-700" />
+        <form onSubmit={handleAdd} className="jurnal-card p-5 space-y-4">
+          <div className="font-display font-extrabold text-sm text-[#17234D] flex items-center gap-1.5">
+            <Plus className="w-4 h-4 text-[#2448C8]" />
             <span>Tambah Pertanyaan Baru (Skala Likert 1–5)</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -358,12 +378,12 @@ export function AdminQuestionsPage() {
               placeholder="Kode (mis. A11)"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              className="px-3 py-2 text-sm"
             />
             <select
               value={dimId}
               onChange={(e) => setDimId(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white sm:col-span-2"
+              className="px-3 py-2 text-sm sm:col-span-2"
             >
               {verDimensions.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -378,7 +398,7 @@ export function AdminQuestionsPage() {
             placeholder="Teks pernyataan observasi yang ramah orang tua..."
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            className="w-full px-3 py-2 text-sm"
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <input
@@ -386,9 +406,9 @@ export function AdminQuestionsPage() {
               placeholder="Teks bantuan/contoh (opsional)"
               value={helpText}
               onChange={(e) => setHelpText(e.target.value)}
-              className="flex-1 min-w-[220px] px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              className="flex-1 min-w-[220px] px-3 py-2 text-sm"
             />
-            <label className="inline-flex items-center gap-2 text-xs text-slate-700">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-[#17234D]">
               <input
                 type="checkbox"
                 checked={reverseScored}
@@ -396,10 +416,7 @@ export function AdminQuestionsPage() {
               />
               <span>Reverse Scored (6 - nilai)</span>
             </label>
-            <button
-              type="submit"
-              className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer"
-            >
+            <button type="submit" className="jurnal-btn text-xs px-4 py-2.5">
               Simpan Pertanyaan
             </button>
           </div>
@@ -412,36 +429,34 @@ export function AdminQuestionsPage() {
             return (
               <div
                 key={q.id}
-                className={`bg-white rounded-2xl border p-4 flex flex-wrap items-center justify-between gap-3 ${
-                  q.is_active
-                    ? 'border-slate-200'
-                    : 'border-slate-200 opacity-60 bg-slate-50'
+                className={`jurnal-card p-4 flex flex-wrap items-center justify-between gap-3 ${
+                  q.is_active ? '' : 'opacity-60 bg-[#EEF3FF]'
                 }`}
               >
                 <div className="space-y-1 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="font-bold text-teal-800">
+                    <span className="font-display font-extrabold text-[#2448C8]">
                       #{q.display_order} [{q.question_code}]
                     </span>
                     {dim && (
-                      <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">
+                      <span className="jurnal-tag bg-[#BFE3FF] text-[11px]">
                         {dim.name}
                       </span>
                     )}
                     {q.reverse_scored && (
-                      <span className="bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-semibold">
+                      <span className="jurnal-tag bg-[#FFF06A] text-[11px]">
                         Reverse Scored
                       </span>
                     )}
                   </div>
-                  <div className="text-sm font-medium text-slate-900">
+                  <div className="text-sm font-semibold text-[#17234D]">
                     {q.prompt}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => void handleToggleActive(q)}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 cursor-pointer"
+                  className="jurnal-btn jurnal-btn-white text-xs px-3 py-1.5"
                 >
                   {q.is_active ? 'Arsipkan' : 'Aktifkan Kembali'}
                 </button>
@@ -474,32 +489,30 @@ export function AdminScoringPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-3xl">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Rumus &amp; Interpretasi</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Konfigurasi Aturan Skoring &amp; Interpretasi
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#56608A]">
             Rentang skor ter-normalisasi (0–100) untuk bahasa interpretasi
             non-diagnostik. Wajib ditinjau ahli sebelum go-live.
           </p>
         </div>
 
         {saved && (
-          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs rounded-xl p-3">
+          <div className="bg-[#B8F2D0] border-[1.5px] border-[#17234D] text-[#17234D] text-xs font-bold rounded-lg p-3">
             Konfigurasi skoring berhasil disimpan.
           </div>
         )}
 
         <div className="space-y-4">
           {rules.map((rule, idx) => (
-            <div
-              key={rule.id}
-              className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"
-            >
+            <div key={rule.id} className="jurnal-card p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-bold text-slate-900 text-sm">
+                <span className="font-display font-extrabold text-[#17234D] text-sm">
                   {rule.label} ({rule.code})
                 </span>
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex items-center gap-2 text-xs font-bold">
                   <span>Min:</span>
                   <input
                     type="number"
@@ -511,7 +524,7 @@ export function AdminScoringPage() {
                       next[idx] = { ...rule, min_score: Number(e.target.value) }
                       setRules(next)
                     }}
-                    className="w-16 px-2 py-1 rounded-lg border border-slate-300"
+                    className="w-16 px-2 py-1"
                   />
                   <span>Max:</span>
                   <input
@@ -524,7 +537,7 @@ export function AdminScoringPage() {
                       next[idx] = { ...rule, max_score: Number(e.target.value) }
                       setRules(next)
                     }}
-                    className="w-16 px-2 py-1 rounded-lg border border-slate-300"
+                    className="w-16 px-2 py-1"
                   />
                 </div>
               </div>
@@ -536,7 +549,7 @@ export function AdminScoringPage() {
                   next[idx] = { ...rule, template_text: e.target.value }
                   setRules(next)
                 }}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                className="w-full px-3 py-2 text-sm"
               />
             </div>
           ))}
@@ -545,7 +558,7 @@ export function AdminScoringPage() {
         <button
           type="button"
           onClick={() => void handleSave()}
-          className="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl cursor-pointer"
+          className="jurnal-btn text-sm px-5 py-2.5"
         >
           Simpan Konfigurasi Skoring
         </button>

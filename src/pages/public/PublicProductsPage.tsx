@@ -25,13 +25,11 @@ export function PublicProductsPage() {
     <AppShell>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-            Katalog Resmi
-          </span>
-          <h1 className="text-3xl font-extrabold text-slate-900 mt-1">
+          <div className="jurnal-label">Katalog Resmi</div>
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-[#17234D]">
             Produk Edukasi Digital
           </h1>
-          <p className="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">
+          <p className="text-[#56608A] mt-2 max-w-2xl text-sm sm:text-base">
             Seluruh modul, e-book, worksheet, dan kelas video dikelola langsung
             oleh tim kami untuk mendukung proses belajar anak di rumah.
           </p>
@@ -43,10 +41,8 @@ export function PublicProductsPage() {
               key={t}
               type="button"
               onClick={() => setFilterType(t)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
-                filterType === t
-                  ? 'bg-teal-600 text-white border-teal-600'
-                  : 'bg-white text-slate-600 border-stone-200 hover:border-teal-300'
+              className={`jurnal-btn text-xs px-4 py-2 ${
+                filterType === t ? 'jurnal-btn-yellow' : 'jurnal-btn-white'
               }`}
             >
               {t === 'all' ? 'Semua' : PRODUCT_TYPE_LABELS[t] ?? t}
@@ -107,47 +103,50 @@ export function PublicProductDetailPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
         <Link
           to="/produk"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-teal-700 mb-6"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2448C8] hover:underline mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Katalog</span>
         </Link>
 
         {loading ? (
-          <div className="bg-white rounded-3xl p-10 text-center text-slate-500 border border-stone-200">
+          <div className="jurnal-card p-10 text-center text-[#56608A]">
             Memuat detail produk...
           </div>
         ) : !product ? (
-          <div className="bg-white rounded-3xl p-10 text-center text-slate-500 border border-stone-200">
+          <div className="jurnal-card p-10 text-center text-[#56608A]">
             Produk tidak ditemukan.
           </div>
         ) : (
-          <div className="bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm">
-            <div className="bg-gradient-to-br from-teal-50 via-stone-50 to-amber-50 p-8 border-b border-stone-200">
+          <div className="jurnal-card overflow-hidden">
+            <div className="bg-[#B8F2D0] p-8 border-b-[1.5px] border-[#17234D]">
               <div className="flex flex-wrap items-center gap-2 mb-3">
-                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white text-teal-800 border border-teal-100">
-                  {PRODUCT_TYPE_LABELS[product.product_type] ?? product.product_type}
+                <span className="jurnal-tag">
+                  {PRODUCT_TYPE_LABELS[product.product_type] ??
+                    product.product_type}
                 </span>
-                {product.age_min_years !== null && product.age_max_years !== null && (
-                  <span className="text-xs font-medium px-3 py-1 rounded-full bg-amber-100/70 text-amber-900">
-                    Cocok untuk usia {product.age_min_years}–{product.age_max_years} tahun
-                  </span>
-                )}
+                {product.age_min_years !== null &&
+                  product.age_max_years !== null && (
+                    <span className="jurnal-tag bg-[#FFF06A]">
+                      Cocok untuk usia {product.age_min_years}–
+                      {product.age_max_years} tahun
+                    </span>
+                  )}
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#17234D]">
                 {product.title}
               </h1>
-              <p className="text-slate-600 mt-2">{product.short_description}</p>
+              <p className="text-[#17234D]/80 mt-2">{product.short_description}</p>
             </div>
 
-            <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-8 bg-white">
               <div className="md:col-span-2 space-y-5">
                 <div>
-                  <h2 className="font-bold text-slate-900 mb-2 flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-teal-700" />
+                  <h2 className="font-display font-extrabold text-[#17234D] mb-2 flex items-center gap-2">
+                    <BookOpen className="w-4 h-4 text-[#2448C8]" />
                     <span>Deskripsi Materi</span>
                   </h2>
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-[#56608A] leading-relaxed">
                     {product.description}
                   </p>
                 </div>
@@ -157,7 +156,7 @@ export function PublicProductDetailPage() {
                     {product.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="text-xs px-2.5 py-1 rounded-lg bg-stone-100 text-slate-600"
+                        className="jurnal-tag text-[11px] bg-[#EEF3FF]"
                       >
                         #{tag}
                       </span>
@@ -171,18 +170,23 @@ export function PublicProductDetailPage() {
                     'Disusun dengan bahasa ramah orang tua & non-diagnostik',
                     'Dapat dipelajari kapan saja dari ponsel maupun komputer',
                   ].map((item, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-slate-600">
-                      <CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0" />
+                    <div
+                      key={i}
+                      className="flex items-start gap-2 text-xs text-[#17234D]"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-[#2448C8] shrink-0" />
                       <span>{item}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-stone-50 rounded-2xl p-5 border border-stone-200 h-fit space-y-4">
+              <div className="bg-[#EEF3FF] rounded-xl p-5 border-[1.5px] border-[#17234D] h-fit space-y-4">
                 <div>
-                  <div className="text-xs text-slate-500">Harga Produk</div>
-                  <div className="text-2xl font-extrabold text-teal-800 mt-0.5">
+                  <div className="text-xs font-bold text-[#56608A]">
+                    Harga Produk
+                  </div>
+                  <div className="font-display text-2xl font-extrabold text-[#2448C8] mt-0.5">
                     {formatCurrencyIDR(product.price_amount)}
                   </div>
                 </div>
@@ -190,7 +194,7 @@ export function PublicProductDetailPage() {
                   type="button"
                   disabled={buying}
                   onClick={() => void handleBuy()}
-                  className="w-full py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="jurnal-btn w-full py-3 px-4 text-sm flex items-center justify-center gap-2"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>

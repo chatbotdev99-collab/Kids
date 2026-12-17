@@ -71,7 +71,7 @@ export function CheckoutPage() {
   if (loading) {
     return (
       <ParentLayout>
-        <div className="bg-white rounded-3xl border border-stone-200 p-10 text-center text-slate-500">
+        <div className="jurnal-card p-10 text-center text-[#56608A]">
           Memuat ringkasan checkout...
         </div>
       </ParentLayout>
@@ -81,7 +81,7 @@ export function CheckoutPage() {
   if (!detail) {
     return (
       <ParentLayout>
-        <div className="bg-white rounded-3xl border border-stone-200 p-10 text-center text-slate-500">
+        <div className="jurnal-card p-10 text-center text-[#56608A]">
           Pesanan tidak ditemukan.
         </div>
       </ParentLayout>
@@ -94,92 +94,90 @@ export function CheckoutPage() {
   return (
     <ParentLayout>
       <div className="max-w-2xl space-y-6">
-        <div className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 space-y-6 shadow-sm">
+        <div className="jurnal-card border-l-[10px] border-l-[#2448C8] p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-xs text-slate-500">Nomor Pesanan</div>
-              <h1 className="text-xl font-extrabold text-slate-900">
+              <div className="jurnal-label">Ringkasan Pesanan</div>
+              <h1 className="font-display text-xl font-extrabold text-[#17234D]">
                 {order.order_number}
               </h1>
             </div>
             <span
-              className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full ${
-                order.status === 'paid'
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-amber-100 text-amber-900'
+              className={`jurnal-tag ${
+                order.status === 'paid' ? 'bg-[#B8F2D0]' : 'bg-[#FFF06A]'
               }`}
             >
               {order.status === 'paid' ? (
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="w-4 h-4 text-[#2448C8]" />
               ) : (
-                <Clock className="w-4 h-4" />
+                <Clock className="w-4 h-4 text-[#17234D]" />
               )}
               <span>{ORDER_STATUS_LABELS[order.status] ?? order.status}</span>
             </span>
           </div>
 
-          <div className="border-y border-stone-100 py-4 space-y-3">
+          <div className="border-y border-[#DCE6F7] py-4 space-y-3">
             {items.map((item) => (
               <div
                 key={item.id}
                 className="flex items-start justify-between gap-4 text-sm"
               >
                 <div>
-                  <div className="font-semibold text-slate-900">
+                  <div className="font-bold text-[#17234D]">
                     {item.item_name_snapshot}
                   </div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-[#56608A]">
                     Qty: {item.quantity}
                   </div>
                 </div>
-                <div className="font-bold text-slate-900">
+                <div className="font-display font-extrabold text-[#17234D]">
                   {formatCurrencyIDR(item.total_price_amount)}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="flex items-center justify-between text-base font-extrabold text-slate-900">
+          <div className="flex items-center justify-between text-base font-display font-extrabold text-[#17234D]">
             <span>Total Pembayaran</span>
-            <span className="text-teal-800">
+            <span className="text-[#2448C8] text-xl">
               {formatCurrencyIDR(order.total_amount)}
             </span>
           </div>
 
           {webhookMessage && (
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm rounded-2xl p-4">
+            <div className="bg-[#B8F2D0] border-[1.5px] border-[#17234D] text-[#17234D] text-xs sm:text-sm font-bold rounded-lg p-4">
               {webhookMessage}
             </div>
           )}
 
           {order.status === 'paid' ? (
-            <div className="bg-teal-50 border border-teal-200 rounded-2xl p-5 space-y-3">
-              <div className="font-bold text-teal-950 flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-teal-700" />
+            <div className="bg-[#B8F2D0]/70 border-[1.5px] border-[#17234D] rounded-xl p-5 space-y-3">
+              <div className="font-display font-extrabold text-[#17234D] flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-[#2448C8]" />
                 <span>Pembayaran Terverifikasi!</span>
               </div>
-              <p className="text-xs text-teal-900/80">
+              <p className="text-xs text-[#17234D]/80">
                 Hak akses telah aktif di akun Anda.
               </p>
               <div className="flex flex-wrap gap-2">
                 {reportItem?.related_result_id ? (
                   <Link
                     to={`/app/reports/${reportItem.related_result_id}`}
-                    className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl"
+                    className="jurnal-btn text-xs px-4 py-2.5"
                   >
                     Buka Laporan Lengkap Sekarang
                   </Link>
                 ) : (
                   <Link
                     to="/app/products"
-                    className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl"
+                    className="jurnal-btn text-xs px-4 py-2.5"
                   >
                     Akses Produk di Katalog
                   </Link>
                 )}
                 <Link
                   to="/app/orders"
-                  className="border border-teal-200 bg-white text-teal-800 text-xs font-semibold px-4 py-2.5 rounded-xl"
+                  className="jurnal-btn jurnal-btn-white text-xs px-4 py-2.5"
                 >
                   Lihat Riwayat Pembelian
                 </Link>
@@ -187,23 +185,24 @@ export function CheckoutPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 text-xs text-slate-600 flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
+              <div className="bg-[#EEF3FF] border-[1.5px] border-[#17234D] rounded-xl p-4 text-xs text-[#17234D] flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[#2448C8] shrink-0 mt-0.5" />
                 <span>
-                  Sesuai arsitektur keamanan, akses premium <strong>tidak</strong>{' '}
-                  aktif hanya dari redirect browser. Status pesanan hanya
-                  berubah menjadi <strong>Lunas</strong> setelah server
-                  memverifikasi webhook resmi dari payment gateway.
+                  Sesuai arsitektur keamanan, akses premium{' '}
+                  <strong>tidak</strong> aktif hanya dari redirect browser.
+                  Status pesanan hanya berubah menjadi <strong>Lunas</strong>{' '}
+                  setelah server memverifikasi webhook resmi dari payment
+                  gateway.
                 </span>
               </div>
 
               {isDemoMode && (
-                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-3">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900">
-                    <Sparkles className="w-4 h-4" />
+                <div className="jurnal-note p-5 space-y-3">
+                  <div className="flex items-center gap-1.5 text-xs font-display font-extrabold text-[#17234D]">
+                    <Sparkles className="w-4 h-4 text-[#2448C8]" />
                     <span>Simulasi Webhook Pembayaran (Mode Demo)</span>
                   </div>
-                  <p className="text-xs text-amber-900/80">
+                  <p className="text-xs text-[#17234D]">
                     Klik tombol di bawah untuk menyimulasikan webhook
                     terverifikasi dari payment gateway. Anda juga dapat
                     mengkliknya lebih dari sekali untuk menguji idempotency.
@@ -212,7 +211,7 @@ export function CheckoutPage() {
                     type="button"
                     disabled={simulating}
                     onClick={() => void handleSimulateWebhook()}
-                    className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition cursor-pointer"
+                    className="jurnal-btn w-full py-3 text-sm"
                   >
                     {simulating
                       ? 'Memverifikasi Webhook...'
@@ -250,48 +249,49 @@ export function OrdersPage() {
     <ParentLayout>
       <div className="space-y-8 max-w-4xl">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Catatan Transaksi</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Riwayat Pembelian &amp; Hak Akses
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#56608A] mt-1">
             Daftar pesanan dan produk digital/laporan yang aktif pada akun Anda.
           </p>
         </div>
 
         <section className="space-y-3">
-          <h2 className="font-bold text-slate-900">
+          <h2 className="font-display font-extrabold text-[#17234D]">
             Hak Akses Aktif ({entitlements.length})
           </h2>
           {entitlements.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-stone-200 p-5 text-sm text-slate-500">
+            <div className="jurnal-card p-5 text-sm text-[#56608A]">
               Belum ada laporan premium atau produk digital aktif.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {entitlements.map((ent) => (
                 <div
                   key={ent.id}
-                  className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-3"
+                  className="jurnal-card bg-[#B8F2D0] p-4 flex items-center justify-between gap-3"
                 >
                   <div>
-                    <div className="text-xs font-bold text-emerald-900 uppercase">
+                    <div className="text-xs font-extrabold text-[#17234D] uppercase">
                       {ent.entitlement_type.replace('_', ' ')}
                     </div>
-                    <div className="text-xs text-emerald-800/80 mt-0.5">
+                    <div className="text-xs text-[#17234D]/80 mt-0.5">
                       Aktif sejak {formatDateTimeID(ent.starts_at)}
                     </div>
                   </div>
                   {ent.result_id ? (
                     <Link
                       to={`/app/reports/${ent.result_id}`}
-                      className="text-xs font-semibold bg-emerald-700 text-white px-3 py-1.5 rounded-lg"
+                      className="jurnal-btn text-xs px-3 py-1.5"
                     >
                       Buka Laporan
                     </Link>
                   ) : (
                     <Link
                       to="/app/products"
-                      className="text-xs font-semibold bg-emerald-700 text-white px-3 py-1.5 rounded-lg"
+                      className="jurnal-btn text-xs px-3 py-1.5"
                     >
                       Lihat Produk
                     </Link>
@@ -303,39 +303,41 @@ export function OrdersPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-bold text-slate-900">Daftar Pesanan</h2>
+          <h2 className="font-display font-extrabold text-[#17234D]">
+            Daftar Pesanan
+          </h2>
           {orders.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-stone-200 p-6 text-sm text-slate-500 flex items-center gap-3">
-              <Receipt className="w-5 h-5 text-slate-400" />
+            <div className="jurnal-card p-6 text-sm text-[#56608A] flex items-center gap-3">
+              <Receipt className="w-5 h-5 text-[#2448C8]" />
               <span>Belum ada riwayat transaksi.</span>
             </div>
           ) : (
             orders.map(({ order, items }) => (
               <div
                 key={order.id}
-                className="bg-white rounded-2xl border border-stone-200 p-5 flex flex-wrap items-center justify-between gap-4"
+                className="jurnal-card p-5 flex flex-wrap items-center justify-between gap-4"
               >
                 <div className="space-y-1">
-                  <div className="font-bold text-slate-900 text-sm">
+                  <div className="font-display font-extrabold text-[#17234D] text-sm">
                     {order.order_number}
                   </div>
-                  <div className="text-xs text-slate-600">
+                  <div className="text-xs text-[#56608A]">
                     {items.map((i) => i.item_name_snapshot).join(', ')}
                   </div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[#56608A]">
                     {formatDateTimeID(order.created_at)}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="text-right">
-                    <div className="font-bold text-teal-800 text-sm">
+                    <div className="font-display font-extrabold text-[#2448C8] text-sm">
                       {formatCurrencyIDR(order.total_amount)}
                     </div>
                     <span
-                      className={`text-[11px] font-semibold ${
+                      className={`jurnal-tag text-[11px] mt-1 ${
                         order.status === 'paid'
-                          ? 'text-emerald-700'
-                          : 'text-amber-700'
+                          ? 'bg-[#B8F2D0]'
+                          : 'bg-[#FFF06A]'
                       }`}
                     >
                       {ORDER_STATUS_LABELS[order.status] ?? order.status}
@@ -343,7 +345,7 @@ export function OrdersPage() {
                   </div>
                   <Link
                     to={`/app/checkout/${order.id}`}
-                    className="text-xs font-semibold px-3.5 py-2 rounded-xl border border-stone-200 hover:bg-stone-50"
+                    className="jurnal-btn jurnal-btn-white text-xs px-3.5 py-2"
                   >
                     Detail
                   </Link>

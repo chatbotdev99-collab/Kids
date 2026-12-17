@@ -1,11 +1,219 @@
 @import "tailwindcss";
 
+:root {
+  --ink: #17234D;
+  --pen: #2448C8;
+  --paper: #FFFEFA;
+  --desk: #E8EFFC;
+  --rule: #DCE6F7;
+  --yellow: #FFF06A;
+  --mint: #B8F2D0;
+  --pink: #FFC4DA;
+  --sky: #BFE3FF;
+  --orange: #FF8A3D;
+  --mute: #56608A;
+  --aqua: #2FBF8F;
+  --coral: #F06A9C;
+}
+
 @layer base {
-  body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #FAF8F4;
-    color: #1F2937;
+  html {
+    scroll-behavior: smooth;
   }
+
+  body {
+    font-family: 'Figtree', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-family: 'Figtree', system-ui, sans-serif;
+    color: var(--ink);
+    background-color: #ffffff;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  select:focus,
+  textarea:focus {
+    background-color: #FFF9C4;
+    border-color: var(--pen);
+    outline: none;
+    box-shadow: 3px 3px 0 var(--pen);
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--pen);
+  }
+}
+
+/* Jurnal Tumbuh Design System Utilities */
+.font-hand {
+  font-family: 'Caveat', cursive;
+}
+
+.font-display {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.jurnal-paper {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.jurnal-card {
+  background-color: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 rgba(23, 35, 77, 0.14);
+}
+
+.jurnal-card-flat {
+  background-color: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+}
+
+.jurnal-btn {
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-weight: 800;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background-color: var(--pen);
+  color: #ffffff;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  cursor: pointer;
+}
+
+.jurnal-btn:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.jurnal-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.jurnal-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jurnal-btn-yellow {
+  background-color: var(--yellow);
+  color: var(--ink);
+}
+
+.jurnal-btn-white {
+  background-color: #ffffff;
+  color: var(--ink);
+}
+
+.jurnal-btn-ink {
+  background-color: var(--ink);
+  color: #ffffff;
+}
+
+.jurnal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 5px;
+  background-color: #ffffff;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+
+.jurnal-note {
+  background-color: var(--yellow);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 3px 4px 0 rgba(23, 35, 77, 0.16);
+  position: relative;
+}
+
+.jurnal-note::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 84px;
+  height: 18px;
+  margin-left: -42px;
+  background: rgba(255, 138, 61, 0.55);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+
+.jurnal-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  display: grid;
+  place-items: center;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+}
+
+.jurnal-avatar {
+  width: 52px;
+  height: 56px;
+  border: 5px solid #ffffff;
+  outline: 1.5px solid var(--ink);
+  display: grid;
+  place-items: center;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  transform: rotate(-3deg);
+  box-shadow: 3px 3px 0 rgba(23, 35, 77, 0.16);
+}
+
+.jurnal-stamp {
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
+  border: 2px dashed var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  display: grid;
+  place-items: center;
+  transform: rotate(-8deg);
+}
+
+.jurnal-label {
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.1;
+  color: var(--pen);
 }
 
 /* Print-friendly styles for Premium Report */
@@ -15,10 +223,11 @@
   }
   body {
     background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .print-card {
     box-shadow: none !important;
-    border: 1px solid #e2e8f0 !important;
     break-inside: avoid;
   }
 }

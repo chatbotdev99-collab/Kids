@@ -36,44 +36,41 @@ export function LoginPage() {
   return (
     <AppShell>
       <div className="max-w-md mx-auto px-4 py-14">
-        <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div className="jurnal-card p-6 sm:p-8 border-l-[10px] border-l-[#2448C8] space-y-6">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900">
+            <div className="jurnal-label">Selamat datang kembali</div>
+            <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
               Masuk ke Akun Anda
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-[#56608A] mt-1">
               Lanjutkan observasi atau lihat hasil asesmen anak Anda.
             </p>
           </div>
 
           {error && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl p-3">
+            <div className="bg-[#FFC4DA] border-[1.5px] border-[#17234D] text-[#17234D] text-xs font-bold rounded-lg p-3">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Email
-              </label>
+              <label className="jurnal-label block mb-1">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Kata Sandi
-                </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="jurnal-label">Kata Sandi</label>
                 <Link
                   to="/forgot-password"
-                  className="text-xs text-teal-700 hover:underline"
+                  className="text-xs font-bold text-[#2448C8] hover:underline"
                 >
                   Lupa kata sandi?
                 </Link>
@@ -84,22 +81,22 @@ export function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-semibold text-sm transition cursor-pointer"
+              className="jurnal-btn w-full py-3 text-sm"
             >
               {loading ? 'Memproses...' : 'Masuk'}
             </button>
           </form>
 
           {isDemoMode && (
-            <div className="pt-4 border-t border-stone-100 space-y-2">
-              <div className="text-xs font-semibold text-slate-500">
+            <div className="pt-4 border-t border-[#DCE6F7] space-y-2">
+              <div className="text-xs font-bold text-[#56608A]">
                 Masuk Cepat (Mode Demo):
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -110,7 +107,7 @@ export function LoginPage() {
                       navigate('/app/dashboard')
                     )
                   }
-                  className="text-xs py-2 rounded-xl bg-teal-50 text-teal-800 font-semibold hover:bg-teal-100 cursor-pointer"
+                  className="jurnal-btn jurnal-btn-white text-xs py-2"
                 >
                   Orang Tua
                 </button>
@@ -119,7 +116,7 @@ export function LoginPage() {
                   onClick={() =>
                     void switchDemoRole('admin').then(() => navigate('/admin'))
                   }
-                  className="text-xs py-2 rounded-xl bg-slate-100 text-slate-800 font-semibold hover:bg-slate-200 cursor-pointer"
+                  className="jurnal-btn jurnal-btn-white text-xs py-2"
                 >
                   Admin
                 </button>
@@ -130,7 +127,7 @@ export function LoginPage() {
                       navigate('/admin')
                     )
                   }
-                  className="text-xs py-2 rounded-xl bg-amber-50 text-amber-900 font-semibold hover:bg-amber-100 cursor-pointer"
+                  className="jurnal-btn jurnal-btn-yellow text-xs py-2"
                 >
                   Super Admin
                 </button>
@@ -138,11 +135,11 @@ export function LoginPage() {
             </div>
           )}
 
-          <p className="text-center text-xs text-slate-600">
+          <p className="text-center text-xs text-[#56608A]">
             Belum punya akun?{' '}
             <Link
               to="/register"
-              className="font-semibold text-teal-700 hover:underline"
+              className="font-extrabold text-[#2448C8] hover:underline"
             >
               Daftar Sekarang
             </Link>
@@ -194,25 +191,26 @@ export function RegisterPage() {
   return (
     <AppShell>
       <div className="max-w-md mx-auto px-4 py-12">
-        <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+        <div className="jurnal-card p-6 sm:p-8 border-l-[10px] border-l-[#2448C8] space-y-6">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900">
+            <div className="jurnal-label">Mulai Jurnal Tumbuh</div>
+            <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
               Daftar Akun Orang Tua
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-[#56608A] mt-1">
               Gratis untuk mulai mengisi observasi anak usia 1–12 tahun.
             </p>
           </div>
 
           {error && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl p-3">
+            <div className="bg-[#FFC4DA] border-[1.5px] border-[#17234D] text-[#17234D] text-xs font-bold rounded-lg p-3">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="jurnal-label block mb-1">
                 Nama Lengkap Orang Tua / Wali
               </label>
               <input
@@ -221,24 +219,22 @@ export function RegisterPage() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Contoh: Ibu Rina Kusuma"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Email
-              </label>
+              <label className="jurnal-label block mb-1">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label className="jurnal-label block mb-1">
                 Nomor WhatsApp (Opsional)
               </label>
               <input
@@ -246,13 +242,11 @@ export function RegisterPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="08xxxxxxxxxx"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3.5 py-2.5 text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Kata Sandi
-              </label>
+              <label className="jurnal-label block mb-1">Kata Sandi</label>
               <input
                 type="password"
                 required
@@ -260,24 +254,24 @@ export function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full px-3.5 py-2.5 text-sm"
               />
             </div>
 
-            <label className="flex items-start gap-2.5 text-xs text-slate-600 bg-stone-50 p-3 rounded-xl border border-stone-200 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-xs text-[#17234D] bg-[#EEF3FF] p-3.5 rounded-lg border-[1.5px] border-[#17234D] cursor-pointer">
               <input
                 type="checkbox"
                 checked={acceptPolicy}
                 onChange={(e) => setAcceptPolicy(e.target.checked)}
-                className="mt-0.5 rounded accent-teal-600"
+                className="mt-0.5"
               />
               <span>
                 Saya sebagai orang tua/wali menyetujui{' '}
-                <Link to="/privacy" className="text-teal-700 underline">
+                <Link to="/privacy" className="text-[#2448C8] font-bold underline">
                   Kebijakan Privasi &amp; Pemrosesan Data Anak
                 </Link>{' '}
                 serta{' '}
-                <Link to="/terms" className="text-teal-700 underline">
+                <Link to="/terms" className="text-[#2448C8] font-bold underline">
                   Syarat Penggunaan
                 </Link>
                 , dan memahami bahwa hasil asesmen bersifat edukatif (bukan
@@ -288,17 +282,17 @@ export function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-semibold text-sm transition cursor-pointer"
+              className="jurnal-btn w-full py-3 text-sm"
             >
               {loading ? 'Mendaftarkan...' : 'Buat Akun & Mulai'}
             </button>
           </form>
 
-          <p className="text-center text-xs text-slate-600">
+          <p className="text-center text-xs text-[#56608A]">
             Sudah memiliki akun?{' '}
             <Link
               to="/login"
-              className="font-semibold text-teal-700 hover:underline"
+              className="font-extrabold text-[#2448C8] hover:underline"
             >
               Masuk di sini
             </Link>
@@ -328,13 +322,13 @@ export function ForgotPasswordPage() {
   return (
     <AppShell>
       <div className="max-w-md mx-auto px-4 py-14">
-        <div className="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-5">
-          <h1 className="text-2xl font-extrabold text-slate-900">
+        <div className="jurnal-card p-6 sm:p-8 border-l-[10px] border-l-[#2448C8] space-y-5">
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Reset Kata Sandi
           </h1>
           {sent ? (
-            <div className="bg-teal-50 border border-teal-200 text-teal-900 text-sm rounded-2xl p-4 space-y-2">
-              <p className="font-semibold">Tautan reset telah dikirim.</p>
+            <div className="bg-[#B8F2D0] border-[1.5px] border-[#17234D] text-[#17234D] text-sm rounded-lg p-4 space-y-1.5">
+              <p className="font-bold">Tautan reset telah dikirim.</p>
               <p className="text-xs">
                 Silakan periksa kotak masuk email <strong>{email}</strong> untuk
                 mengatur ulang kata sandi Anda.
@@ -343,12 +337,12 @@ export function ForgotPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl p-3">
+                <div className="bg-[#FFC4DA] border-[1.5px] border-[#17234D] text-[#17234D] text-xs font-bold rounded-lg p-3">
                   {error}
                 </div>
               )}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="jurnal-label block mb-1">
                   Email Terdaftar
                 </label>
                 <input
@@ -357,19 +351,19 @@ export function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm"
+                  className="w-full px-3.5 py-2.5 text-sm"
                 />
               </div>
-              <button
-                type="submit"
-                className="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm cursor-pointer"
-              >
+              <button type="submit" className="jurnal-btn w-full py-3 text-sm">
                 Kirim Tautan Reset
               </button>
             </form>
           )}
           <div className="text-center">
-            <Link to="/login" className="text-xs text-teal-700 hover:underline">
+            <Link
+              to="/login"
+              className="text-xs font-bold text-[#2448C8] hover:underline"
+            >
               Kembali ke halaman Masuk
             </Link>
           </div>

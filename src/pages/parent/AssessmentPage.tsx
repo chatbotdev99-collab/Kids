@@ -34,10 +34,14 @@ export function AssessmentPage() {
   const [version, setVersion] = useState<QuestionnaireVersion | null>(null)
   const [dimensions, setDimensions] = useState<AssessmentDimension[]>([])
   const [questions, setQuestions] = useState<Question[]>([])
-  const [answerMap, setAnswerMap] = useState<Record<string, AssessmentAnswer>>({})
+  const [answerMap, setAnswerMap] = useState<Record<string, AssessmentAnswer>>(
+    {}
+  )
   const [showIntro, setShowIntro] = useState(true)
   const [currentIdx, setCurrentIdx] = useState(0)
-  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>(
+    'idle'
+  )
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -57,7 +61,6 @@ export function AssessmentPage() {
           map[a.question_id] = a
         }
         setAnswerMap(map)
-        // If user already started answering, jump straight to first unanswered question
         if (bundle.answers.length > 0) {
           setShowIntro(false)
           const firstUnanswered = bundle.questions.findIndex((q) => !map[q.id])
@@ -70,7 +73,7 @@ export function AssessmentPage() {
   if (loading) {
     return (
       <ParentLayout>
-        <div className="bg-white rounded-3xl border border-stone-200 p-10 text-center text-slate-500">
+        <div className="jurnal-card p-10 text-center text-[#56608A]">
           Menyiapkan kuesioner observasi...
         </div>
       </ParentLayout>
@@ -80,7 +83,7 @@ export function AssessmentPage() {
   if (!attempt || !version) {
     return (
       <ParentLayout>
-        <div className="bg-white rounded-3xl border border-stone-200 p-10 text-center text-slate-500">
+        <div className="jurnal-card p-10 text-center text-[#56608A]">
           Sesi asesmen tidak ditemukan.
         </div>
       </ParentLayout>
@@ -145,46 +148,48 @@ export function AssessmentPage() {
   if (showIntro) {
     return (
       <ParentLayout>
-        <div className="max-w-2xl mx-auto bg-white rounded-3xl border border-stone-200 p-6 sm:p-10 space-y-6 shadow-sm">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold bg-teal-50 text-teal-800 px-3 py-1 rounded-full">
+        <div className="max-w-2xl mx-auto jurnal-card border-l-[10px] border-l-[#2448C8] p-6 sm:p-10 space-y-6">
+          <div className="jurnal-tag bg-[#B8F2D0]">
             <span>{getModelDisplayName(attempt.questionnaire_code_snapshot)}</span>
             <span>•</span>
             <span>Versi {version.version_number}</span>
           </div>
 
           <div className="space-y-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            <div className="jurnal-label">Lembar Pengamatan</div>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#17234D]">
               Observasi untuk {attempt.child_name_snapshot}
             </h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-[#56608A] leading-relaxed">
               {version.intro_text}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200">
-              <div className="text-slate-500">Umur Snapshot</div>
-              <div className="font-bold text-slate-900 mt-1">
-                {attempt.age_years_snapshot} tahun {attempt.age_months_snapshot} bulan
+            <div className="bg-[#EEF3FF] rounded-lg p-4 border-[1.5px] border-[#17234D]">
+              <div className="text-[#56608A] font-bold">Umur Snapshot</div>
+              <div className="font-display font-extrabold text-[#17234D] text-sm mt-1">
+                {attempt.age_years_snapshot} tahun {attempt.age_months_snapshot}{' '}
+                bulan
               </div>
             </div>
-            <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200">
-              <div className="text-slate-500">Jumlah Pernyataan</div>
-              <div className="font-bold text-slate-900 mt-1">
+            <div className="bg-[#B8F2D0]/60 rounded-lg p-4 border-[1.5px] border-[#17234D]">
+              <div className="text-[#56608A] font-bold">Jumlah Pernyataan</div>
+              <div className="font-display font-extrabold text-[#17234D] text-sm mt-1">
                 {questions.length} pertanyaan
               </div>
             </div>
-            <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200">
-              <div className="text-slate-500 flex items-center gap-1">
+            <div className="bg-[#BFE3FF]/60 rounded-lg p-4 border-[1.5px] border-[#17234D]">
+              <div className="text-[#56608A] font-bold flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" /> Estimasi Waktu
               </div>
-              <div className="font-bold text-slate-900 mt-1">
+              <div className="font-display font-extrabold text-[#17234D] text-sm mt-1">
                 ~{version.estimated_minutes ?? 10} menit
               </div>
             </div>
           </div>
 
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 leading-relaxed">
+          <div className="jurnal-note p-4 text-xs text-[#17234D] leading-relaxed">
             <strong>Pengingat Ramah:</strong> Tidak ada jawaban benar atau
             salah. Jawablah sesuai kebiasaan yang paling sering Anda amati.
             Progres Anda tersimpan otomatis sehingga dapat dijeda kapan saja.
@@ -193,7 +198,7 @@ export function AssessmentPage() {
           <button
             type="button"
             onClick={() => setShowIntro(false)}
-            className="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition cursor-pointer"
+            className="jurnal-btn w-full py-3.5 text-sm flex items-center justify-center gap-2"
           >
             <span>Mulai Mengisi Kuesioner</span>
             <ArrowRight className="w-4 h-4" />
@@ -213,23 +218,23 @@ export function AssessmentPage() {
         {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-semibold text-teal-700">
+            <div className="font-display font-extrabold text-sm text-[#17234D]">
               {attempt.child_name_snapshot} ({attempt.age_years_snapshot} thn{' '}
               {attempt.age_months_snapshot} bln)
             </div>
-            <div className="text-xs text-slate-500">{version.title}</div>
+            <div className="text-xs text-[#56608A]">{version.title}</div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-white px-3 py-1.5 rounded-full border border-stone-200">
+          <div className="jurnal-tag bg-white">
             {saveState === 'saving' ? (
               <>
-                <Save className="w-3.5 h-3.5 animate-pulse text-teal-600" />
+                <Save className="w-3.5 h-3.5 animate-pulse text-[#2448C8]" />
                 <span>Menyimpan...</span>
               </>
             ) : saveState === 'saved' ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="text-emerald-700">Tersimpan</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2FBF8F]" />
+                <span>Tersimpan</span>
               </>
             ) : (
               <span>Autosave aktif</span>
@@ -239,7 +244,7 @@ export function AssessmentPage() {
 
         <ProgressBar current={answeredCount} total={questions.length} />
 
-        {/* Question number pills */}
+        {/* Question number pills (Jurnal Tumbuh style) */}
         <div className="flex flex-wrap gap-1.5">
           {questions.map((q, idx) => {
             const isAnswered = Boolean(answerMap[q.id])
@@ -249,12 +254,12 @@ export function AssessmentPage() {
                 key={q.id}
                 type="button"
                 onClick={() => setCurrentIdx(idx)}
-                className={`w-8 h-8 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                className={`w-9 h-9 rounded-md border-[1.5px] border-[#17234D] text-xs font-extrabold transition cursor-pointer ${
                   isCurrent
-                    ? 'bg-teal-600 text-white ring-2 ring-teal-300'
+                    ? 'bg-[#FFF06A] text-[#17234D] shadow-[3px_3px_0_#17234D]'
                     : isAnswered
-                      ? 'bg-teal-100 text-teal-900 hover:bg-teal-200'
-                      : 'bg-white border border-stone-200 text-slate-500 hover:border-teal-300'
+                      ? 'bg-[#B8F2D0] text-[#17234D]'
+                      : 'bg-white text-[#56608A] hover:bg-[#EEF3FF]'
                 }`}
               >
                 {idx + 1}
@@ -264,7 +269,7 @@ export function AssessmentPage() {
         </div>
 
         {error && (
-          <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm rounded-2xl p-4 flex items-start gap-2.5">
+          <div className="bg-[#FFC4DA] border-[1.5px] border-[#17234D] text-[#17234D] text-xs sm:text-sm font-bold rounded-lg p-4 flex items-start gap-2.5">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -289,7 +294,7 @@ export function AssessmentPage() {
             type="button"
             disabled={currentIdx === 0}
             onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-medium text-slate-700 disabled:opacity-40 cursor-pointer"
+            className="jurnal-btn jurnal-btn-white inline-flex items-center gap-1.5 px-4 py-2.5 text-sm"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali</span>
@@ -301,7 +306,7 @@ export function AssessmentPage() {
               onClick={() =>
                 setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))
               }
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold cursor-pointer"
+              className="jurnal-btn inline-flex items-center gap-1.5 px-5 py-2.5 text-sm"
             >
               <span>Lanjut</span>
               <ArrowRight className="w-4 h-4" />
@@ -310,7 +315,7 @@ export function AssessmentPage() {
             <button
               type="button"
               onClick={handleOpenConfirm}
-              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold shadow-sm cursor-pointer"
+              className="jurnal-btn jurnal-btn-yellow inline-flex items-center gap-1.5 px-6 py-2.5 text-sm"
             >
               <Send className="w-4 h-4" />
               <span>Kirim Jawaban</span>
@@ -321,22 +326,27 @@ export function AssessmentPage() {
 
       {/* Confirmation Modal */}
       {confirmOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
-            <h3 className="text-lg font-extrabold text-slate-900">
+        <div className="fixed inset-0 z-50 bg-[#17234D]/60 flex items-center justify-center p-4">
+          <div className="jurnal-card max-w-md w-full p-6 space-y-4">
+            <div className="jurnal-label">Langkah Terakhir</div>
+            <h3 className="font-display text-xl font-extrabold text-[#17234D]">
               Konfirmasi Kirim Jawaban
             </h3>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-[#56608A] leading-relaxed">
               Semua {questions.length} pertanyaan telah dijawab. Setelah
               dikirim, sistem akan menghitung skor dan mengunci snapshot hasil
-              observasi untuk <strong>{attempt.child_name_snapshot}</strong>.
+              observasi untuk{' '}
+              <strong className="text-[#17234D]">
+                {attempt.child_name_snapshot}
+              </strong>
+              .
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirmOpen(false)}
-                className="px-4 py-2.5 rounded-xl border border-stone-200 text-sm font-medium text-slate-700 cursor-pointer"
+                className="jurnal-btn jurnal-btn-white px-4 py-2 text-xs"
               >
                 Periksa Lagi
               </button>
@@ -344,7 +354,7 @@ export function AssessmentPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleFinalSubmit()}
-                className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold cursor-pointer"
+                className="jurnal-btn px-5 py-2 text-xs"
               >
                 {submitting ? 'Menghitung Hasil...' : 'Ya, Kirim Sekarang'}
               </button>

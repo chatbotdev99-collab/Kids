@@ -32,10 +32,11 @@ export function ParentProductsPage() {
     <ParentLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Perpustakaan Digital</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Katalog Produk Edukasi
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-[#56608A] mt-1">
             Modul digital, e-book, worksheet, dan kelas video resmi milik kami.
           </p>
         </div>
@@ -95,37 +96,38 @@ export function ParentProductDetailPage() {
       <div className="max-w-3xl space-y-6">
         <Link
           to="/app/products"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-teal-700"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2448C8] hover:underline"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Katalog</span>
         </Link>
 
         {!product ? (
-          <div className="bg-white rounded-2xl p-8 border border-stone-200 text-sm text-slate-500">
+          <div className="jurnal-card p-8 text-sm text-[#56608A]">
             Produk tidak ditemukan.
           </div>
         ) : (
-          <div className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 space-y-6">
+          <div className="jurnal-card p-6 sm:p-8 space-y-6 border-t-[10px] border-t-[#B8F2D0]">
             <div className="space-y-2">
-              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-teal-50 text-teal-800">
-                {PRODUCT_TYPE_LABELS[product.product_type] ?? product.product_type}
+              <span className="jurnal-tag bg-[#FFF06A]">
+                {PRODUCT_TYPE_LABELS[product.product_type] ??
+                  product.product_type}
               </span>
-              <h1 className="text-2xl font-extrabold text-slate-900">
+              <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
                 {product.title}
               </h1>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-[#56608A] leading-relaxed">
                 {product.description}
               </p>
             </div>
 
             {owned ? (
-              <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 space-y-3">
-                <div className="flex items-center gap-2 font-bold text-emerald-900">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-700" />
+              <div className="bg-[#B8F2D0] border-[1.5px] border-[#17234D] rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-2 font-display font-extrabold text-[#17234D]">
+                  <CheckCircle2 className="w-5 h-5 text-[#2448C8]" />
                   <span>Anda Memiliki Akses Penuh ke Produk Ini</span>
                 </div>
-                <p className="text-xs text-emerald-900/80">
+                <p className="text-xs text-[#17234D]/80">
                   Path konten digital: <code>{product.content_path}</code>
                 </p>
                 <button
@@ -135,17 +137,17 @@ export function ParentProductDetailPage() {
                       `Membuka materi digital: ${product.title}\n(Pada produksi, tautan ini mengambil Signed URL dari Supabase Storage.)`
                     )
                   }
-                  className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer"
+                  className="jurnal-btn inline-flex items-center gap-2 text-xs px-4 py-2.5"
                 >
                   <Download className="w-4 h-4" />
                   <span>Buka / Unduh Materi</span>
                 </button>
               </div>
             ) : (
-              <div className="pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-4">
+              <div className="pt-4 border-t border-[#DCE6F7] flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <div className="text-xs text-slate-500">Harga</div>
-                  <div className="text-2xl font-extrabold text-teal-800">
+                  <div className="text-xs font-bold text-[#56608A]">Harga</div>
+                  <div className="font-display text-2xl font-extrabold text-[#2448C8]">
                     {formatCurrencyIDR(product.price_amount)}
                   </div>
                 </div>
@@ -153,10 +155,12 @@ export function ParentProductDetailPage() {
                   type="button"
                   disabled={buying}
                   onClick={() => void handleCheckout()}
-                  className="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-6 py-3 rounded-xl cursor-pointer"
+                  className="jurnal-btn inline-flex items-center gap-2 text-sm px-6 py-3"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>{buying ? 'Membuat Pesanan...' : 'Lanjut ke Checkout'}</span>
+                  <span>
+                    {buying ? 'Membuat Pesanan...' : 'Lanjut ke Checkout'}
+                  </span>
                 </button>
               </div>
             )}

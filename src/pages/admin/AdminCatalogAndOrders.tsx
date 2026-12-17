@@ -62,21 +62,19 @@ export function AdminRecommendationsPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Saran Praktis</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Pustaka Rekomendasi
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#56608A]">
             Kelola saran strategi belajar, rutinitas, dan aktivitas yang
             dipasangkan dengan hasil observasi.
           </p>
         </div>
 
-        <form
-          onSubmit={handleCreate}
-          className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"
-        >
-          <div className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-            <Plus className="w-4 h-4 text-teal-700" />
+        <form onSubmit={handleCreate} className="jurnal-card p-5 space-y-3">
+          <div className="font-display font-extrabold text-sm text-[#17234D] flex items-center gap-1.5">
+            <Plus className="w-4 h-4 text-[#2448C8]" />
             <span>Tambah Rekomendasi</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -86,12 +84,12 @@ export function AdminRecommendationsPage() {
               placeholder="Kode (mis. REC_READ_10)"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              className="px-3 py-2 text-sm"
             />
             <select
               value={type}
               onChange={(e) => setType(e.target.value as RecommendationType)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+              className="px-3 py-2 text-sm"
             >
               {Object.entries(RECOMMENDATION_TYPE_LABELS).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -99,7 +97,7 @@ export function AdminRecommendationsPage() {
                 </option>
               ))}
             </select>
-            <label className="inline-flex items-center gap-2 text-xs px-2">
+            <label className="inline-flex items-center gap-2 text-xs font-bold px-2">
               <input
                 type="checkbox"
                 checked={isPremium}
@@ -114,7 +112,7 @@ export function AdminRecommendationsPage() {
             placeholder="Judul rekomendasi"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            className="w-full px-3 py-2 text-sm"
           />
           <textarea
             rows={2}
@@ -122,12 +120,9 @@ export function AdminRecommendationsPage() {
             placeholder="Penjelasan praktis bagi orang tua..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            className="w-full px-3 py-2 text-sm"
           />
-          <button
-            type="submit"
-            className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer"
-          >
+          <button type="submit" className="jurnal-btn text-xs px-4 py-2.5">
             Simpan Rekomendasi
           </button>
         </form>
@@ -136,29 +131,29 @@ export function AdminRecommendationsPage() {
           {list.map((rec) => (
             <div
               key={rec.id}
-              className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-start justify-between gap-3"
+              className="jurnal-card p-4 flex flex-wrap items-start justify-between gap-3"
             >
               <div className="space-y-1 max-w-2xl">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-bold text-teal-800">{rec.code}</span>
-                  <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">
+                  <span className="font-display font-extrabold text-[#2448C8]">
+                    {rec.code}
+                  </span>
+                  <span className="jurnal-tag bg-[#EEF3FF] text-[11px]">
                     {RECOMMENDATION_TYPE_LABELS[rec.recommendation_type] ??
                       rec.recommendation_type}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full font-semibold ${
-                      rec.is_premium
-                        ? 'bg-amber-100 text-amber-900'
-                        : 'bg-emerald-100 text-emerald-800'
+                    className={`jurnal-tag text-[11px] ${
+                      rec.is_premium ? 'bg-[#FFF06A]' : 'bg-[#B8F2D0]'
                     }`}
                   >
                     {rec.is_premium ? 'Premium' : 'Gratis'}
                   </span>
                 </div>
-                <div className="font-bold text-sm text-slate-900">
+                <div className="font-display font-extrabold text-sm text-[#17234D]">
                   {rec.title}
                 </div>
-                <p className="text-xs text-slate-600">{rec.description}</p>
+                <p className="text-xs text-[#56608A]">{rec.description}</p>
               </div>
             </div>
           ))}
@@ -235,20 +230,18 @@ export function AdminProductsPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Katalog Perusahaan</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Produk Edukasi Perusahaan
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#56608A]">
             Harga dan status produk dikelola langsung dari database/admin (tidak
             di-hardcode di frontend).
           </p>
         </div>
 
-        <form
-          onSubmit={handleCreate}
-          className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3"
-        >
-          <div className="font-bold text-sm text-slate-900">
+        <form onSubmit={handleCreate} className="jurnal-card p-5 space-y-3">
+          <div className="font-display font-extrabold text-sm text-[#17234D]">
             Tambah Produk Digital Baru
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -258,12 +251,12 @@ export function AdminProductsPage() {
               placeholder="Judul Produk"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm sm:col-span-2"
+              className="px-3 py-2 text-sm sm:col-span-2"
             />
             <select
               value={productType}
               onChange={(e) => setProductType(e.target.value as ProductType)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+              className="px-3 py-2 text-sm"
             >
               {Object.entries(PRODUCT_TYPE_LABELS).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -278,7 +271,7 @@ export function AdminProductsPage() {
               placeholder="Slug URL (opsional)"
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              className="px-3 py-2 text-sm"
             />
             <input
               type="number"
@@ -287,12 +280,9 @@ export function AdminProductsPage() {
               placeholder="Harga (IDR)"
               value={price}
               onChange={(e) => setPrice(Number(e.target.value))}
-              className="px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              className="px-3 py-2 text-sm"
             />
-            <button
-              type="submit"
-              className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer"
-            >
+            <button type="submit" className="jurnal-btn text-xs px-4 py-2">
               Simpan Produk
             </button>
           </div>
@@ -302,7 +292,7 @@ export function AdminProductsPage() {
             placeholder="Deskripsi singkat produk..."
             value={shortDesc}
             onChange={(e) => setShortDesc(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+            className="w-full px-3 py-2 text-sm"
           />
         </form>
 
@@ -310,22 +300,25 @@ export function AdminProductsPage() {
           {products.map((p) => (
             <div
               key={p.id}
-              className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3"
+              className="jurnal-card p-4 flex flex-wrap items-center justify-between gap-3"
             >
               <div>
-                <div className="font-bold text-sm text-slate-900">{p.title}</div>
-                <div className="text-xs text-slate-500">
+                <div className="font-display font-extrabold text-sm text-[#17234D]">
+                  {p.title}
+                </div>
+                <div className="text-xs text-[#56608A]">
                   {PRODUCT_TYPE_LABELS[p.product_type] ?? p.product_type} •{' '}
-                  <strong>{formatCurrencyIDR(p.price_amount)}</strong> • /{p.slug}
+                  <strong className="text-[#2448C8]">
+                    {formatCurrencyIDR(p.price_amount)}
+                  </strong>{' '}
+                  • /{p.slug}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => void togglePublish(p)}
-                className={`text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer ${
-                  p.is_published
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-slate-200 text-slate-700'
+                className={`jurnal-btn text-xs px-3 py-1.5 ${
+                  p.is_published ? 'jurnal-btn-yellow' : 'jurnal-btn-white'
                 }`}
               >
                 {p.is_published ? 'Dipublikasikan' : 'Draft'}
@@ -351,22 +344,23 @@ export function AdminOrdersPage() {
     <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <div className="jurnal-label">Keuangan &amp; Transaksi</div>
+          <h1 className="font-display text-2xl font-extrabold text-[#17234D]">
             Daftar Pesanan &amp; Pembayaran
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#56608A]">
             Pantau pesanan laporan premium dan produk edukasi digital.
           </p>
         </div>
 
         {orders.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+          <div className="jurnal-card p-8 text-center text-sm text-[#56608A]">
             Belum ada pesanan tercatat.
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+          <div className="jurnal-card overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200 text-xs text-slate-500 uppercase">
+              <thead className="bg-[#E4ECFD] border-b-[1.5px] border-[#17234D] text-xs font-extrabold text-[#17234D] uppercase">
                 <tr>
                   <th className="px-4 py-3">Order</th>
                   <th className="px-4 py-3">Orang Tua</th>
@@ -376,31 +370,31 @@ export function AdminOrdersPage() {
                   <th className="px-4 py-3">Waktu</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#DCE6F7]">
                 {orders.map(({ order, items, parentName }) => (
                   <tr key={order.id}>
-                    <td className="px-4 py-3 font-semibold text-slate-900">
+                    <td className="px-4 py-3 font-display font-extrabold text-[#17234D]">
                       {order.order_number}
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{parentName}</td>
-                    <td className="px-4 py-3 text-slate-600">
+                    <td className="px-4 py-3 text-[#56608A]">{parentName}</td>
+                    <td className="px-4 py-3 text-[#56608A]">
                       {items.map((i) => i.item_name_snapshot).join(', ')}
                     </td>
-                    <td className="px-4 py-3 font-bold text-teal-800">
+                    <td className="px-4 py-3 font-display font-extrabold text-[#2448C8]">
                       {formatCurrencyIDR(order.total_amount)}
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                        className={`jurnal-tag text-[11px] ${
                           order.status === 'paid'
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-amber-100 text-amber-900'
+                            ? 'bg-[#B8F2D0]'
+                            : 'bg-[#FFF06A]'
                         }`}
                       >
                         {ORDER_STATUS_LABELS[order.status] ?? order.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">
+                    <td className="px-4 py-3 text-xs text-[#56608A]">
                       {formatDateTimeID(order.created_at)}
                     </td>
                   </tr>

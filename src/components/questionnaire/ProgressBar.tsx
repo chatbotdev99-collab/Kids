@@ -9,15 +9,15 @@ export function ProgressBar({ current, total, label }: ProgressBarProps) {
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs font-medium text-slate-600">
+      <div className="flex items-center justify-between text-xs font-bold text-[#17234D]">
         <span>{label ?? 'Progres Pengisian'}</span>
-        <span>
+        <span className="text-[#2448C8]">
           {current} / {total} terjawab ({pct}%)
         </span>
       </div>
-      <div className="h-2.5 w-full bg-stone-200 rounded-full overflow-hidden">
+      <div className="h-4 w-full bg-white border-[1.5px] border-[#17234D] rounded-[4px] overflow-hidden shadow-[2px_2px_0_rgba(23,35,77,0.14)]">
         <div
-          className="h-full bg-teal-600 rounded-full transition-all duration-300"
+          className="h-full bg-[#2448C8] transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>

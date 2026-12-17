@@ -78,7 +78,7 @@ export function ResultPage() {
   if (loading) {
     return (
       <ParentLayout>
-        <div className="bg-white rounded-3xl border border-stone-200 p-10 text-center text-slate-500">
+        <div className="jurnal-card p-10 text-center text-[#56608A]">
           Memuat ringkasan hasil observasi...
         </div>
       </ParentLayout>
@@ -88,7 +88,7 @@ export function ResultPage() {
   if (!result) {
     return (
       <ParentLayout>
-        <div className="bg-white rounded-3xl border border-stone-200 p-10 text-center text-slate-500">
+        <div className="jurnal-card p-10 text-center text-[#56608A]">
           Hasil asesmen tidak ditemukan.
         </div>
       </ParentLayout>
@@ -105,14 +105,14 @@ export function ResultPage() {
 
         {/* Premium section or unlocked banner */}
         {hasPremium ? (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="jurnal-card bg-[#B8F2D0] p-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <CheckCircle2 className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-6 h-6 text-[#2448C8] shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-bold text-emerald-950">
+                <h3 className="font-display font-extrabold text-[#17234D]">
                   Laporan Lengkap Sudah Terbuka
                 </h3>
-                <p className="text-xs sm:text-sm text-emerald-900/80">
+                <p className="text-xs sm:text-sm text-[#17234D]/80">
                   Akses rincian {dimensions.length} dimensi, grafik profil,
                   strategi belajar, dan opsi cetak PDF.
                 </p>
@@ -120,7 +120,7 @@ export function ResultPage() {
             </div>
             <Link
               to={`/app/reports/${result.id}`}
-              className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+              className="jurnal-btn inline-flex items-center gap-2 text-xs sm:text-sm px-5 py-2.5"
             >
               <FileText className="w-4 h-4" />
               <span>Buka Laporan Lengkap</span>
@@ -141,15 +141,16 @@ export function ResultPage() {
         {products.length > 0 && (
           <section className="space-y-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">
+              <div className="jurnal-label">Pilihan Untuk Rumah</div>
+              <h2 className="font-display text-xl font-extrabold text-[#17234D]">
                 Rekomendasi Produk Edukasi Sesuai Usia Anak
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600">
+              <p className="text-xs sm:text-sm text-[#56608A]">
                 Materi digital resmi yang relevan dengan tahap usia{' '}
                 {attempt?.child_name_snapshot}.
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {products.map((p) => (
                 <ProductCard
                   key={p.id}

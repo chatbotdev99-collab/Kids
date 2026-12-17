@@ -24,9 +24,9 @@ export function ParentLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
 
   return (
-    <div className="min-h-screen bg-[#FAF8F4] flex flex-col">
+    <div className="min-h-screen jurnal-paper flex flex-col text-[#17234D]">
       {isDemoMode && (
-        <div className="no-print bg-teal-900 text-teal-50 text-xs py-1.5 px-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="no-print bg-[#17234D] text-white text-xs py-1.5 px-4 flex flex-wrap items-center justify-between gap-2">
           <span>
             Mode Demo Lokal — Login sebagai <strong>{user?.full_name}</strong> ({user?.role})
           </span>
@@ -34,7 +34,7 @@ export function ParentLayout({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => void switchDemoRole('admin').then(() => navigate('/admin'))}
-              className="px-2 py-0.5 rounded bg-teal-800 hover:bg-teal-700 cursor-pointer"
+              className="px-2.5 py-0.5 rounded bg-white/15 hover:bg-[#FFF06A] hover:text-[#17234D] font-bold cursor-pointer"
             >
               Pindah ke Admin
             </button>
@@ -43,7 +43,7 @@ export function ParentLayout({ children }: { children: ReactNode }) {
               onClick={() =>
                 void switchDemoRole('super_admin').then(() => navigate('/admin'))
               }
-              className="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+              className="px-2.5 py-0.5 rounded bg-[#FFF06A] text-[#17234D] font-bold cursor-pointer"
             >
               Super Admin
             </button>
@@ -51,24 +51,48 @@ export function ParentLayout({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col md:flex-row max-w-7xl w-full mx-auto">
-        {/* Sidebar desktop */}
-        <aside className="no-print hidden md:flex md:flex-col md:w-64 bg-white border-r border-stone-200 p-5 shrink-0">
-          <Link to="/" className="flex items-center gap-2.5 mb-8">
-            <div className="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold">
-              T
-            </div>
-            <div>
-              <div className="font-bold text-slate-900 leading-none">
-                TumbuhKecil
+      {/* Jurnal Tumbuh Top Folder-Tab Header */}
+      <header className="no-print bg-[#E4ECFD] border-b-2 border-[#17234D] px-4 sm:px-6 pt-4">
+        <div className="max-w-7xl mx-auto flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link to="/" className="flex items-center gap-2.5">
+              <div className="jurnal-mark text-base w-9 h-9">T</div>
+              <div>
+                <div className="font-display font-extrabold text-[#17234D] leading-none">
+                  TumbuhKecil
+                </div>
+                <div className="font-hand text-base font-bold text-[#2448C8] leading-none mt-0.5">
+                  Jurnal Orang Tua
+                </div>
               </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
-                Area Orang Tua
-              </div>
-            </div>
-          </Link>
+            </Link>
 
-          <nav className="space-y-1 flex-1">
+            <div className="flex items-center gap-2.5">
+              {(user?.role === 'admin' || user?.role === 'super_admin') && (
+                <Link
+                  to="/admin"
+                  className="jurnal-btn jurnal-btn-yellow text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
+                >
+                  <Shield className="w-3.5 h-3.5" />
+                  <span>Admin Panel</span>
+                </Link>
+              )}
+              <span className="hidden sm:inline-block text-xs font-bold text-[#17234D] bg-white px-3 py-1.5 rounded-lg border-[1.5px] border-[#17234D]">
+                {user?.full_name}
+              </span>
+              <button
+                type="button"
+                onClick={() => void logout().then(() => navigate('/'))}
+                className="jurnal-btn jurnal-btn-white text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Notebook Folder Tabs */}
+          <nav className="flex items-end gap-1.5 overflow-x-auto pt-1 -mb-[2px]">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon
               return (
@@ -76,10 +100,10 @@ export function ParentLayout({ children }: { children: ReactNode }) {
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                    `inline-flex items-center gap-2 whitespace-nowrap px-3.5 border-[1.5px] border-[#17234D] border-b-0 rounded-t-xl text-xs sm:text-sm font-bold transition ${
                       isActive
-                        ? 'bg-teal-50 text-teal-800 font-semibold'
-                        : 'text-slate-600 hover:bg-stone-50 hover:text-slate-900'
+                        ? 'bg-[#FFF06A] text-[#17234D] pt-3 pb-2.5 border-b-2 border-b-[#FFF06A]'
+                        : 'bg-white text-[#56608A] hover:text-[#17234D] hover:bg-[#FFFEFA] py-2'
                     }`
                   }
                 >
@@ -88,81 +112,14 @@ export function ParentLayout({ children }: { children: ReactNode }) {
                 </NavLink>
               )
             })}
-
-            {(user?.role === 'admin' || user?.role === 'super_admin') && (
-              <Link
-                to="/admin"
-                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 mt-4"
-              >
-                <Shield className="w-4 h-4 shrink-0" />
-                <span>Masuk Admin Panel</span>
-              </Link>
-            )}
           </nav>
+        </div>
+      </header>
 
-          <div className="pt-4 border-t border-stone-100">
-            <div className="text-xs font-semibold text-slate-800 truncate">
-              {user?.full_name}
-            </div>
-            <div className="text-[11px] text-slate-500 truncate mb-3">
-              {user?.email}
-            </div>
-            <button
-              type="button"
-              onClick={() => void logout().then(() => navigate('/'))}
-              className="w-full flex items-center justify-center gap-2 text-xs font-medium text-slate-600 hover:text-rose-700 border border-stone-200 hover:border-rose-200 py-2 rounded-xl transition cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Keluar</span>
-            </button>
-          </div>
-        </aside>
-
-        {/* Mobile top bar */}
-        <header className="no-print md:hidden bg-white border-b border-stone-200 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
-          <Link to="/app/dashboard" className="font-bold text-teal-800">
-            TumbuhKecil
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link to="/app/settings" className="text-xs text-slate-600">
-              {user?.full_name?.split(' ')[0]}
-            </Link>
-            <button
-              type="button"
-              onClick={() => void logout().then(() => navigate('/'))}
-              className="text-xs text-slate-500"
-            >
-              Keluar
-            </button>
-          </div>
-        </header>
-
-        {/* Main content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 md:pb-8 overflow-x-hidden">
-          {children}
-        </main>
-      </div>
-
-      {/* Mobile bottom navigation */}
-      <nav className="no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-stone-200 flex justify-around py-2 z-30">
-        {NAV_ITEMS.slice(0, 4).map((item) => {
-          const Icon = item.icon
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 text-[11px] px-2 py-1 ${
-                  isActive ? 'text-teal-700 font-semibold' : 'text-slate-500'
-                }`
-              }
-            >
-              <Icon className="w-5 h-5" />
-              <span>{item.label.split(' ')[0]}</span>
-            </NavLink>
-          )
-        })}
-      </nav>
+      {/* Main Content */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        {children}
+      </main>
     </div>
   )
 }

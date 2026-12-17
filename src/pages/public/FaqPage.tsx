@@ -19,13 +19,11 @@ export function FaqPage() {
     <AppShell>
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-8">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-            Bantuan
-          </span>
-          <h1 className="text-3xl font-extrabold text-slate-900 mt-1">
+          <div className="jurnal-label">Bantuan</div>
+          <h1 className="font-display text-3xl font-extrabold text-[#17234D]">
             Pertanyaan Umum (FAQ)
           </h1>
-          <p className="text-sm text-slate-600 mt-2">
+          <p className="text-sm text-[#56608A] mt-2">
             Jawaban atas hal-hal yang sering ditanyakan orang tua mengenai
             asesmen, privasi data anak, dan laporan premium.
           </p>
@@ -37,24 +35,26 @@ export function FaqPage() {
             return (
               <div
                 key={item.id}
-                className="bg-white rounded-2xl border border-stone-200 overflow-hidden"
+                className="jurnal-card overflow-hidden"
               >
                 <button
                   type="button"
                   onClick={() => setOpenId(isOpen ? null : item.id)}
-                  className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  className={`w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer transition ${
+                    isOpen ? 'bg-[#FFF06A]' : 'bg-white hover:bg-[#EEF3FF]/60'
+                  }`}
                 >
-                  <span className="font-semibold text-slate-900 text-sm sm:text-base">
+                  <span className="font-display font-bold text-[#17234D] text-sm sm:text-base">
                     {item.title}
                   </span>
                   <ChevronDown
-                    className={`w-5 h-5 text-slate-400 shrink-0 transition-transform ${
+                    className={`w-5 h-5 text-[#17234D] shrink-0 transition-transform ${
                       isOpen ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
                 {isOpen && (
-                  <div className="px-5 pb-5 text-sm text-slate-600 leading-relaxed border-t border-stone-100 pt-3">
+                  <div className="px-5 pb-5 text-sm text-[#56608A] leading-relaxed border-t-[1.5px] border-[#17234D] pt-4 bg-white">
                     {item.body}
                   </div>
                 )}
