@@ -194,7 +194,6 @@ export function AdminUsersPage() {
                         className="px-2.5 py-1 text-xs font-bold"
                       >
                         <option value="parent">parent</option>
-                        <option value="admin">admin</option>
                         <option value="super_admin">super_admin</option>
                       </select>
                     ) : (

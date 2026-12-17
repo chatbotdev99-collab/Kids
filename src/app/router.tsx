@@ -80,7 +80,7 @@ function RequireAdmin({ children }: { children: ReactNode }) {
     )
   }
   if (!user) return <Navigate to="/login" replace />
-  if (user.role !== 'admin' && user.role !== 'super_admin') {
+  if (user.role !== 'super_admin') {
     return <Navigate to="/app/dashboard" replace />
   }
   return <>{children}</>

@@ -72,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="hidden md:flex items-center gap-3">
             {user ? (
               <>
-                {(user.role === 'admin' || user.role === 'super_admin') && (
+                {user.role === 'super_admin' && (
                   <Link
                     to="/admin"
                     className="jurnal-btn jurnal-btn-yellow text-xs px-3.5 py-2"
@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   >
                     Dashboard Saya
                   </Link>
-                  {(user.role === 'admin' || user.role === 'super_admin') && (
+                  {user.role === 'super_admin' && (
                     <Link
                       to="/admin"
                       onClick={() => setMobileOpen(false)}

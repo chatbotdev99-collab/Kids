@@ -21,7 +21,7 @@ export function LoginPage() {
     setLoading(true)
     try {
       const profile = await login(email, password)
-      if (profile.role === 'admin' || profile.role === 'super_admin') {
+      if (profile.role === 'super_admin') {
         navigate('/admin')
       } else {
         navigate(redirect)

@@ -43,7 +43,7 @@ export function ParentLayout({ children }: { children: ReactNode }) {
             </Link>
 
             <div className="flex items-center gap-2.5">
-              {(user?.role === 'admin' || user?.role === 'super_admin') && (
+              {user?.role === 'super_admin' && (
                 <Link
                   to="/admin"
                   className="jurnal-btn jurnal-btn-yellow text-xs px-3 py-1.5 inline-flex items-center gap-1.5"
