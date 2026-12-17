@@ -1,4 +1,4 @@
-﻿-- ============================================================
+-- ============================================================
 -- Initial schema for Child Assessment & Education Platform
 -- Stack: Supabase PostgreSQL
 -- File: 001_initial_schema.sql
