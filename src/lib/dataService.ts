@@ -31,7 +31,7 @@ import { calculateChildAge, getModelDisplayName } from './utils/age'
 import { generateId, generateOrderNumber } from './utils/format'
 import { computeDimensionScores, matchRecommendationsForResult } from './utils/scoring'
 
-const STORAGE_KEY = 'tumbuhkecil_mvp_state_v1'
+const STORAGE_KEY = 'tumbuhkecil_mvp_state_v2'
 
 function loadState(): LocalDbState {
   if (typeof window === 'undefined') return createInitialSeedState()
