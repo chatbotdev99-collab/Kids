@@ -27,6 +27,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-bold text-[#17234D]">
             <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                isActive
+                  ? 'text-[#2448C8] underline decoration-2 underline-offset-4'
+                  : 'hover:text-[#2448C8] transition'
+              }
+            >
+              Beranda
+            </NavLink>
+            <NavLink
               to="/tentang-asesmen"
               className={({ isActive }) =>
                 isActive
@@ -113,6 +124,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {mobileOpen && (
           <div className="md:hidden bg-white border-b-2 border-[#17234D] px-4 py-4 space-y-3">
+            <Link
+              to="/"
+              onClick={() => setMobileOpen(false)}
+              className="block py-1.5 text-sm font-bold text-[#17234D]"
+            >
+              Beranda
+            </Link>
             <Link
               to="/tentang-asesmen"
               onClick={() => setMobileOpen(false)}
