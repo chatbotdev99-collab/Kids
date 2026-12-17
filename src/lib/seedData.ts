@@ -62,25 +62,6 @@ export interface LocalDbState {
 
 const NOW = '2026-12-01T08:00:00.000Z'
 
-const LIKERT_5_LABELS = [
-  { code: '1', label: 'Sangat Tidak Sesuai', value: 1 },
-  { code: '2', label: 'Tidak Sesuai', value: 2 },
-  { code: '3', label: 'Netral / Kadang-kadang', value: 3 },
-  { code: '4', label: 'Sesuai', value: 4 },
-  { code: '5', label: 'Sangat Sesuai', value: 5 },
-]
-
-function buildOptions(questionId: string): QuestionOption[] {
-  return LIKERT_5_LABELS.map((item, idx) => ({
-    id: `opt-${questionId}-${item.code}`,
-    question_id: questionId,
-    option_code: item.code,
-    label: item.label,
-    numeric_value: item.value,
-    display_order: idx + 1,
-  }))
-}
-
 export function createInitialSeedState(): LocalDbState {
   const parentId = 'user-parent-demo'
   const adminId = 'user-admin-demo'
