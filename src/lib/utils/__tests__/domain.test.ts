@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { calculateChildAge } from '../age'
+import { buildRichReportAnalysis } from '../reportAnalysis'
 import { computeDimensionScores } from '../scoring'
 import {
   MODEL_A_VERSION_ID,
@@ -215,5 +216,44 @@ describe('Upgraded Question Bank — 50 Model A + 50 Model B (Total 100)', () =>
       expect(s.normalized_score).toBe(100)
       expect(s.interpretation_code).toBe('strong')
     }
+  })
+
+  it('menghasilkan analisis 5 sudut pandang & rencana stimulasi berbasis kekuatan', () => {
+    const sampleDims = [
+      {
+        id: '1',
+        result_id: 'r1',
+        dimension_code: 'SENSORY_COMM',
+        dimension_name: 'Pemrosesan Sensorik & Komunikasi Dini',
+        raw_score: 21,
+        normalized_score: 70,
+        interpretation_code: 'balanced',
+        interpretation_text: '',
+        is_visible_in_free_report: true,
+        created_at: '',
+      },
+      {
+        id: '2',
+        result_id: 'r1',
+        dimension_code: 'COGNITIVE_EARLY',
+        dimension_name: 'Perkembangan Kognitif Dini',
+        raw_score: 12,
+        normalized_score: 40,
+        interpretation_code: 'needs_support',
+        interpretation_text: '',
+        is_visible_in_free_report: false,
+        created_at: '',
+      },
+    ]
+    const analysis = buildRichReportAnalysis(
+      'Arka',
+      '1 tahun 10 bulan',
+      'MODEL_A_1_5',
+      sampleDims
+    )
+    expect(analysis.perspectives).toHaveLength(5)
+    expect(analysis.topDimensions[0].dimension_code).toBe('SENSORY_COMM')
+    expect(analysis.actionPlans[0].dimensionCode).toBe('COGNITIVE_EARLY')
+    expect(analysis.dailySchedule).toHaveLength(5)
   })
 })
